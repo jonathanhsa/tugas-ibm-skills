@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduGuard AI — Dashboard Kesiapan Magang</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* ===== DARK MODE (default) ===== */
+    :root {
+      --clr-bg:          #0c0f18;
+      --clr-surface:     #141824;
+      --clr-surface2:    #1e2436;
+      --clr-border:      #2a3050;
+      --clr-primary:     #4338CA;
+      --clr-primary-d:   #3730a3;
+      --clr-accent:      #0F766E;
+      --clr-accent-l:    #14b8a6;
+      --clr-warn:        #D97706;
+      --clr-danger:      #ef4444;
+      --clr-text:        #e2e8f0;
+      --clr-muted:       #8892a4;
+      --clr-muted2:      #3e4a62;
+      --radius:          12px;
+      --shadow:          0 4px 24px rgba(0,0,0,.50);
+      --transition:      0.25s ease;
+      --sidebar-w:       260px;
+      --clr-banner-grad: linear-gradient(135deg, #1e1b4b 0%, #1a2744 50%, #0d2a2a 100%);
+      --clr-banner-glow: rgba(67,56,202,.20);
+      --clr-pill-bg:     rgba(15,118,110,.15);
+      --clr-pill-bdr:    rgba(20,184,166,.35);
+      --badge-purple-bg: rgba(67,56,202,.18);
+      --badge-purple-fg: #818cf8;
+      --badge-red-fg:    #f87171;
+      --icon-purple-bg:  rgba(67,56,202,.18);
+      --icon-teal-bg:    rgba(15,118,110,.14);
+      --icon-amber-bg:   rgba(217,119,6,.14);
+      --icon-red-bg:     rgba(239,68,68,.14);
+      --nav-active-bg:   rgba(67,56,202,.18);
+    }
+
+    /* ===== LIGHT MODE ===== */
+    [data-theme="light"] {
+      --clr-bg:          #f1f5f9;
+      --clr-surface:     #ffffff;
+      --clr-surface2:    #f8fafc;
+      --clr-border:      #e2e8f0;
+      --clr-primary:     #4338CA;
+      --clr-primary-d:   #3730a3;
+      --clr-accent:      #0d9488;
+      --clr-accent-l:    #0f766e;
+      --clr-warn:        #D97706;
+      --clr-danger:      #dc2626;
+      --clr-text:        #0f172a;
+      --clr-muted:       #64748b;
+      --clr-muted2:      #cbd5e1;
+      --shadow:          0 4px 24px rgba(0,0,0,.10);
+      --clr-banner-grad: linear-gradient(135deg, #ede9fe 0%, #dbeafe 50%, #ccfbf1 100%);
+      --clr-banner-glow: rgba(67,56,202,.10);
+      --clr-pill-bg:     rgba(13,148,136,.12);
+      --clr-pill-bdr:    rgba(13,148,136,.35);
+      --badge-purple-bg: rgba(67,56,202,.12);
+      --badge-purple-fg: #4338CA;
+      --badge-red-fg:    #dc2626;
+      --icon-purple-bg:  rgba(67,56,202,.12);
+      --icon-teal-bg:    rgba(13,148,136,.12);
+      --icon-amber-bg:   rgba(217,119,6,.12);
+      --icon-red-bg:     rgba(220,38,38,.12);
+      --nav-active-bg:   rgba(67,56,202,.10);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--clr-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--clr-border); border-radius: 3px; }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--clr-surface);
+      border-right: 1px solid var(--clr-border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 100;
+      transition: transform var(--transition);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--clr-border);
+    }
+
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .logo-text { line-height: 1.2; }
+    .logo-text strong { font-size: 15px; color: var(--clr-text); display: block; }
+    .logo-text span { font-size: 11px; color: var(--clr-muted); }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--clr-muted2);
+      padding: 8px 10px 4px;
+      margin-top: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      color: var(--clr-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background var(--transition), color var(--transition);
+      user-select: none;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover { background: var(--clr-surface2); color: var(--clr-text); }
+    .nav-item.active { background: var(--nav-active-bg); color: var(--clr-primary); }
+    .nav-item.active .nav-icon { color: var(--clr-primary); }
+
+    .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-badge {
+      margin-left: auto;
+      background: var(--clr-primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--clr-border);
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent-l));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info strong { font-size: 13px; display: block; }
+    .user-info span { font-size: 11px; color: var(--clr-muted); }
+
+    /* ===== MAIN ===== */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--clr-muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .topbar-title { font-size: 18px; font-weight: 700; }
+
+    .topbar-search {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      padding: 7px 14px;
+      gap: 8px;
+      max-width: 240px;
+      width: 100%;
+    }
+
+    .topbar-search input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--clr-text);
+      font-size: 13px;
+      width: 100%;
+    }
+    .topbar-search input::placeholder { color: var(--clr-muted); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: var(--clr-muted);
+      font-size: 16px;
+      position: relative;
+      transition: color var(--transition);
+    }
+    .icon-btn:hover { color: var(--clr-text); }
+
+    .notif-dot {
+      width: 7px; height: 7px;
+      background: var(--clr-danger);
+      border-radius: 50%;
+      position: absolute;
+      top: 6px; right: 6px;
+      border: 2px solid var(--clr-surface);
+    }
+
+    /* ===== CONTENT ===== */
+    .content {
+      padding: 28px;
+      flex: 1;
+    }
+
+    /* ===== SECTION ===== */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ===== GREETING ===== */
+    .greeting-banner {
+      background: var(--clr-banner-grad);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .greeting-banner::before {
+      content: "";
+      position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, var(--clr-banner-glow) 0%, transparent 70%);
+      top: -100px; right: -60px;
+      pointer-events: none;
+    }
+
+    .greeting-text h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .greeting-text p { color: var(--clr-muted); font-size: 13.5px; }
+
+    .readiness-pill {
+      background: var(--clr-pill-bg);
+      border: 1px solid var(--clr-pill-bdr);
+      border-radius: 999px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .readiness-pill .score { font-size: 28px; font-weight: 800; color: var(--clr-accent); }
+    .readiness-pill .label { font-size: 11px; color: var(--clr-muted); line-height: 1.3; }
+    .readiness-pill .label strong { color: var(--clr-accent); font-size: 12px; display: block; }
+
+    /* ===== STAT CARDS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color var(--transition), transform var(--transition);
+      cursor: default;
+    }
+    .stat-card:hover { border-color: var(--clr-primary); transform: translateY(-2px); }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label { font-size: 12px; color: var(--clr-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+    }
+    .stat-icon.purple { background: var(--icon-purple-bg); }
+    .stat-icon.teal   { background: var(--icon-teal-bg); }
+    .stat-icon.amber  { background: var(--icon-amber-bg); }
+    .stat-icon.red    { background: var(--icon-red-bg); }
+
+    .stat-value { font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat-sub { font-size: 11.5px; color: var(--clr-muted); }
+    .stat-trend { font-size: 11px; font-weight: 600; }
+    .stat-trend.up   { color: var(--clr-accent); }
+    .stat-trend.down { color: var(--clr-danger); }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-bar-wrap {
+      background: var(--clr-surface2);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+      transition: width 1s ease;
+    }
+
+    /* ===== GRID 2-COL ===== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-action { font-size: 12px; color: var(--clr-primary); cursor: pointer; }
+    .card-action:hover { text-decoration: underline; }
+
+    /* ===== SKILL BARS ===== */
+    .skill-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .skill-row:last-child { margin-bottom: 0; }
+    .skill-name { font-size: 12.5px; min-width: 110px; color: var(--clr-muted); }
+    .skill-bar { flex: 1; }
+    .skill-pct { font-size: 12px; font-weight: 700; min-width: 36px; text-align: right; }
+
+    /* ===== ACTIVITY FEED ===== */
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+    .activity-info strong { font-size: 13px; display: block; }
+    .activity-info span { font-size: 11.5px; color: var(--clr-muted); }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-green  { background: var(--icon-teal-bg);   color: var(--clr-accent); }
+    .badge-purple { background: var(--badge-purple-bg); color: var(--badge-purple-fg); }
+    .badge-amber  { background: var(--icon-amber-bg);  color: var(--clr-warn); }
+    .badge-red    { background: var(--icon-red-bg);    color: var(--badge-red-fg); }
+
+    /* ===== DONUT CHART ===== */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .donut-svg-wrap { position: relative; display: inline-flex; }
+    .donut-svg-wrap svg { transform: rotate(-90deg); }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      pointer-events: none;
+    }
+    .donut-center span { font-size: 10px; color: var(--clr-muted); font-weight: 500; }
+
+    .donut-legend { display: flex; flex-direction: column; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+    /* ===== COMPANY TABLE ===== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 400px; }
+    thead th {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--clr-muted);
+      border-bottom: 1px solid var(--clr-border);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--clr-border);
+      transition: background var(--transition);
+    }
+    tbody tr:hover { background: var(--clr-surface2); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody td { padding: 11px 12px; font-size: 13px; }
+
+    /* ===== TIMELINE ===== */
+    .timeline { position: relative; padding-left: 24px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 7px; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--clr-border);
+      border-radius: 2px;
+    }
+    .timeline-item {
+      position: relative;
+      padding-bottom: 20px;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--clr-bg);
+      flex-shrink: 0;
+    }
+    .timeline-date { font-size: 11px; color: var(--clr-muted); margin-bottom: 2px; }
+    .timeline-event { font-size: 13px; font-weight: 600; }
+    .timeline-desc { font-size: 12px; color: var(--clr-muted); margin-top: 2px; }
+
+    /* ===== PROFILE SECTION ===== */
+    .profile-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar-lg {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .profile-info h2 { font-size: 20px; font-weight: 800; }
+    .profile-info p { font-size: 13px; color: var(--clr-muted); margin-top: 2px; }
+    .profile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* ===== INPUT ===== */
+    .input-group { margin-bottom: 16px; }
+    .input-group label { font-size: 12px; font-weight: 600; color: var(--clr-muted); display: block; margin-bottom: 6px; }
+    .input-group input, .input-group select, .input-group textarea {
+      width: 100%;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: var(--clr-text);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color var(--transition);
+      font-family: inherit;
+    }
+    .input-group input:focus,
+    .input-group select:focus,
+    .input-group textarea:focus { border-color: var(--clr-primary); }
+    .input-group select option { background: var(--clr-surface2); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+    .btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--clr-primary); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--clr-border); color: var(--clr-text); }
+
+    /* ===== AI RECOMMENDATION ===== */
+    .ai-card {
+      background: linear-gradient(135deg, var(--icon-purple-bg), var(--icon-teal-bg));
+      border: 1px solid rgba(67,56,202,.35);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ai-card::before {
+      content: "✦";
+      position: absolute;
+      right: 20px; top: 16px;
+      font-size: 32px;
+      color: var(--nav-active-bg);
+    }
+    .ai-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--badge-purple-fg); margin-bottom: 6px; }
+    .ai-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .ai-card p { font-size: 13px; color: var(--clr-muted); }
+
+    .ai-recs { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .ai-rec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .ai-rec-item::before {
+      content: "→";
+      color: var(--clr-primary);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ===== RADIAL CHART ===== */
+    .radar-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* ===== NOTIFICATIONS ===== */
+    .notif-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--clr-border);
+    }
+    .notif-item:last-child { border-bottom: none; }
+    .notif-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .notif-body strong { font-size: 13px; display: block; }
+    .notif-body p { font-size: 12px; color: var(--clr-muted); margin-top: 2px; }
+    .notif-time { font-size: 11px; color: var(--clr-muted); margin-top: 4px; }
+
+    /* ===== SECTION HEADER ===== */
+    .section-header { margin-bottom: 20px; }
+    .section-header h2 { font-size: 20px; font-weight: 800; }
+    .section-header p { font-size: 13px; color: var(--clr-muted); margin-top: 2px; }
+
+    /* ===== OVERLAY ===== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.55);
+      z-index: 90;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 4px 0 32px rgba(0,0,0,.5);
+      }
+      .sidebar-overlay { display: block; }
+      .main { margin-left: 0; }
+      .hamburger { display: flex; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .topbar-search { max-width: 160px; }
+    }
+
+    @media (max-width: 540px) {
+      .content { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .topbar { padding: 12px 16px; }
+      .topbar-search { display: none; }
+      .greeting-banner { padding: 20px; }
+    }
+
+    /* ===== TOAST ===== */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 999;
+    }
+    .toast {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-left: 3px solid var(--clr-accent);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      animation: toastIn .3s ease;
+      max-width: 300px;
+    }
+    .toast.error { border-left-color: var(--clr-danger); }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SVG BAR CHART ===== */
+    .svg-bar-chart { width: 100%; }
+    .svg-bar-chart .bar { fill: var(--clr-primary); transition: fill var(--transition); rx: 4; }
+    .svg-bar-chart .bar:hover { fill: var(--clr-accent); }
+    .svg-bar-chart text { fill: var(--clr-muted); font-size: 11px; font-family: inherit; }
+    .svg-bar-chart .bar-val { fill: var(--clr-text); }
+
+    /* ===== KPI ROLE TABS ===== */
+    .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .role-tab {
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--clr-border);
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer;
+      color: var(--clr-muted);
+      background: none;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+    .role-tab.active { background: var(--clr-primary); border-color: var(--clr-primary); color: #fff; }
+    .role-tab:not(.active):hover { background: var(--clr-surface2); color: var(--clr-text); }
+
+    .kpi-role-panel { display: none; }
+    .kpi-role-panel.active { display: block; }
+
+    .gap-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .gap-pill.ok   { background: var(--icon-teal-bg); color: var(--clr-accent); }
+    .gap-pill.warn { background: rgba(245,158,11,.14); color: var(--clr-warn); }
+    .gap-pill.crit { background: var(--icon-red-bg);   color: var(--badge-red-fg); }
+
+    .svg-trend { width: 100%; overflow: visible; }
+    .svg-trend .t-line { fill: none; stroke: var(--clr-primary); stroke-width: 2; }
+    .svg-trend .t-area { fill: url(#trendGrad); opacity: .35; }
+    .svg-trend .t-dot  { fill: var(--clr-primary); }
+    .svg-trend text    { fill: var(--clr-muted); font-size: 10px; font-family: inherit; }
+    .svg-trend .t-val  { fill: var(--clr-text); font-size: 10px; font-weight: 700; }
+
+    /* ===== AI COPILOT ===== */
+    .copilot-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.95fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .copilot-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .copilot-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .copilot-card-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--clr-text);
+    }
+
+    .copilot-card-sub {
+      font-size: 12px;
+      color: var(--clr-muted);
+      margin-top: 2px;
+    }
+
+    .copilot-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--icon-teal-bg);
+      color: var(--clr-accent-l);
+      border: 1px solid var(--clr-pill-bdr);
+      white-space: nowrap;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--clr-muted);
+      margin-bottom: 8px;
+    }
+
+    .copilot-quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--clr-muted);
+    }
+
+    .quick-chip {
+      appearance: none;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface2);
+      color: var(--clr-text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition), color var(--transition);
+    }
+
+    .quick-chip:hover {
+      border-color: var(--clr-primary);
+      background: var(--nav-active-bg);
+      color: var(--clr-text);
+    }
+
+    .quick-chip.chip-warn:hover {
+      border-color: var(--clr-warn);
+      background: var(--icon-amber-bg);
+    }
+
+    .quick-chip.chip-danger:hover {
+      border-color: var(--clr-danger);
+      background: var(--icon-red-bg);
+    }
+
+    .copilot-textarea {
+      width: 100%;
+      min-height: 112px;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--clr-text);
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .copilot-textarea:focus {
+      border-color: var(--clr-primary);
+      box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.22);
+    }
+
+    .copilot-textarea::placeholder {
+      color: var(--clr-muted);
+    }
+
+    .copilot-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--clr-surface2);
+      color: var(--clr-text);
+      border: 1px solid var(--clr-border);
+      transition: border-color var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--clr-muted);
+      background: var(--clr-surface);
+      transform: translateY(-1px);
+    }
+
+    .copilot-pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pipeline-step {
+      border-radius: 10px;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface2);
+      overflow: hidden;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .pipeline-step.passed {
+      border-color: rgba(20, 184, 166, 0.55);
+    }
+
+    .pipeline-step.blocked {
+      border-color: rgba(239, 68, 68, 0.7);
+      background: rgba(239, 68, 68, 0.06);
+    }
+
+    .pipeline-step.ambiguous {
+      border-color: rgba(217, 119, 6, 0.7);
+      background: rgba(217, 119, 6, 0.06);
+    }
+
+    .pipeline-step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+    }
+
+    .pipeline-step-num {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      color: var(--clr-muted);
+      flex-shrink: 0;
+    }
+
+    .pipeline-step.passed .pipeline-step-num {
+      background: var(--icon-teal-bg);
+      border-color: var(--clr-pill-bdr);
+      color: var(--clr-accent-l);
+    }
+
+    .pipeline-step.blocked .pipeline-step-num {
+      background: var(--icon-red-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: var(--badge-red-fg);
+    }
+
+    .pipeline-step.ambiguous .pipeline-step-num {
+      background: var(--icon-amber-bg);
+      border-color: rgba(217, 119, 6, 0.45);
+      color: var(--clr-warn);
+    }
+
+    .pipeline-step-name {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--clr-text);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .pipeline-step-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--clr-muted);
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      white-space: nowrap;
+    }
+
+    .pipeline-step-status.pass {
+      color: var(--clr-accent-l);
+      background: var(--icon-teal-bg);
+      border-color: var(--clr-pill-bdr);
+    }
+
+    .pipeline-step-status.warn {
+      color: var(--clr-warn);
+      background: var(--icon-amber-bg);
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    .pipeline-step-status.fail {
+      color: var(--badge-red-fg);
+      background: var(--icon-red-bg);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .pipeline-step-body {
+      padding: 0 13px 11px;
+      font-size: 12px;
+      color: var(--clr-muted);
+      line-height: 1.5;
+    }
+
+    .pipeline-step-body:empty {
+      display: none;
+    }
+
+    .copilot-output {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-left: 4px solid var(--clr-accent-l);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      margin-top: 16px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .copilot-output-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--clr-accent-l);
+      background: var(--icon-teal-bg);
+      border: 1px solid var(--clr-pill-bdr);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .copilot-output-body p {
+      margin: 0 0 10px;
+    }
+
+    .copilot-output-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .copilot-output-body ul {
+      margin: 6px 0 10px 18px;
+      padding: 0;
+    }
+
+    .copilot-output-body li {
+      margin-bottom: 4px;
+    }
+
+    .copilot-output-body code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+    }
+
+    .copilot-blocked {
+      margin-top: 16px;
+      background: var(--icon-red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 4px solid var(--clr-danger);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      color: var(--clr-text);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .copilot-blocked-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      color: var(--badge-red-fg);
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .copilot-empty-note {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--clr-border);
+      background: var(--clr-surface2);
+      color: var(--clr-muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      .copilot-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== CV ANALYZER ===== */
+    .cv-textarea {
+      width: 100%;
+      min-height: 100px;
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      color: var(--clr-text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      resize: vertical;
+      transition: border-color var(--transition);
+    }
+    .cv-textarea:focus { border-color: var(--clr-primary); }
+
+    .cv-score-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cv-dimension {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--clr-border);
+      font-size: 13px;
+    }
+    .cv-dimension:last-child { border-bottom: none; }
+    .cv-dim-name { min-width: 130px; color: var(--clr-muted); }
+    .cv-dim-bar  { flex: 1; }
+    .cv-dim-val  { font-size: 12px; font-weight: 700; min-width: 36px; text-align: right; }
+
+    .cv-feedback-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .cv-feedback-item {
+      display: flex; gap: 8px; font-size: 12.5px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--clr-surface2);
+    }
+    .cv-feedback-item.ok   { border-left: 3px solid var(--clr-accent); }
+    .cv-feedback-item.warn { border-left: 3px solid var(--clr-warn); }
+    .cv-feedback-item.bad  { border-left: 3px solid var(--clr-danger); }
+
+    /* ===== ROADMAP CHECKLIST ===== */
+    .week-block { margin-bottom: 20px; }
+    .week-title {
+      font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .week-pct {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 20px;
+      background: var(--badge-purple-bg);
+      color: var(--badge-purple-fg);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition);
+      font-size: 13px;
+    }
+    .check-item:hover { background: var(--clr-surface2); }
+
+    .check-box {
+      width: 18px; height: 18px;
+      border: 2px solid var(--clr-border);
+      border-radius: 5px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition), border-color var(--transition);
+      font-size: 11px;
+    }
+    .check-item.done .check-box { background: var(--clr-primary); border-color: var(--clr-primary); }
+    .check-item.done .check-label { text-decoration: line-through; color: var(--clr-muted); }
+
+    /* ===== PROMPT LAYERS ===== */
+    .ptab-row { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--clr-border); }
+    .ptab {
+      padding: 8px 16px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      color: var(--clr-muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .ptab.active { color: var(--clr-primary); border-bottom-color: var(--clr-primary); }
+    .ptab:hover:not(.active) { color: var(--clr-text); }
+
+    .ptab-panel { display: none; }
+    .ptab-panel.active { display: block; }
+
+    .layer-block {
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .layer-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .layer-tag {
+      font-size: 10px; font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px; border-radius: 4px;
+      letter-spacing: .05em;
+    }
+    .layer-tag.sys  { background: var(--badge-purple-bg); color: var(--badge-purple-fg); }
+    .layer-tag.user { background: var(--icon-teal-bg);    color: var(--clr-accent); }
+    .layer-tag.asst { background: rgba(245,158,11,.18); color: var(--clr-warn); }
+    .layer-tag.guard{ background: var(--icon-red-bg);   color: var(--badge-red-fg); }
+
+    .layer-body {
+      padding: 0 14px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .35s ease, padding .35s ease;
+      font-size: 12.5px; color: var(--clr-muted);
+      white-space: pre-wrap;
+    }
+    .layer-block.open .layer-body { max-height: 400px; padding: 0 14px 12px; }
+
+    .diff-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
+    .diff-col { flex: 1; min-width: 220px; }
+    .diff-col-label { font-size: 11px; font-weight: 700; color: var(--clr-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .05em; }
+    .diff-line {
+      font-family: "Consolas","Courier New",monospace;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 3px;
+      line-height: 1.5;
+    }
+    .diff-line.add { background: var(--icon-teal-bg);  color: #34d399; }
+    .diff-line.del { background: var(--icon-red-bg);   color: var(--badge-red-fg); text-decoration: line-through; }
+    .diff-line.neu { color: var(--clr-muted); }
+
+    /* ===== RESPONSIBLE AI ===== */
+    .rai-banner {
+      background: linear-gradient(135deg, rgba(239,68,68,.1), rgba(245,158,11,.08));
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .rai-banner h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .rai-banner p  { font-size: 13px; color: var(--clr-muted); }
+
+    .rai-principle {
+      display: flex; gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--clr-border);
+      align-items: flex-start;
+    }
+    .rai-principle:last-child { border-bottom: none; }
+    .rai-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 36px; text-align: center;
+    }
+    .rai-principle h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
+    .rai-principle p  { font-size: 12.5px; color: var(--clr-muted); }
+
+    .disclaimer-box {
+      background: var(--clr-surface2);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      padding: 16px;
+      font-size: 12.5px;
+      color: var(--clr-muted);
+      line-height: 1.8;
+    }
+    .disclaimer-box strong { color: var(--clr-text); }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">🛡️</div>
+    <div class="logo-text">
+      <strong>EduGuard AI</strong>
+      <span>Internship Readiness</span>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Menu Utama</div>
+    <div class="nav-item active" onclick="showSection('dashboard', this)">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="showSection('kesiapan', this)">
+      <span class="nav-icon">🎯</span> Kesiapan Magang
+      <span class="nav-badge">78%</span>
+    </div>
+    <div class="nav-item" onclick="showSection('kompetensi', this)">
+      <span class="nav-icon">💡</span> Kompetensi
+    </div>
+    <div class="nav-item" onclick="showSection('lowongan', this)">
+      <span class="nav-icon">🏢</span> Lowongan Magang
+      <span class="nav-badge">12</span>
+    </div>
+
+    <div class="nav-section-label">Rencana</div>
+    <div class="nav-item" onclick="showSection('timeline', this)">
+      <span class="nav-icon">📅</span> Timeline
+    </div>
+    <div class="nav-item" onclick="showSection('rekomendasi', this)">
+      <span class="nav-icon">🤖</span> AI Rekomendasi
+    </div>
+    <div class="nav-item" onclick="showSection('notifikasi', this)">
+      <span class="nav-icon">🔔</span> Notifikasi
+      <span class="nav-badge">3</span>
+    </div>
+
+    <div class="nav-section-label">Modul AI</div>
+    <div class="nav-item" onclick="showSection('kpi', this)">
+      <span class="nav-icon">📊</span> KPI Overview
+    </div>
+    <div class="nav-item" onclick="showSection('copilot', this)">
+      <span class="nav-icon">🤖</span> AI Copilot
+    </div>
+    <div class="nav-item" onclick="showSection('cvanalyzer', this)">
+      <span class="nav-icon">📝</span> CV Analyzer
+    </div>
+    <div class="nav-item" onclick="showSection('roadmap', this)">
+      <span class="nav-icon">🗺️</span> Roadmap Magang
+    </div>
+    <div class="nav-item" onclick="showSection('promptlayers', this)">
+      <span class="nav-icon">🧩</span> Prompt Layers
+    </div>
+    <div class="nav-item" onclick="showSection('responsibleai', this)">
+      <span class="nav-icon">⚖️</span> Responsible AI
+    </div>
+
+    <div class="nav-section-label">Akun</div>
+    <div class="nav-item" onclick="showSection('profil', this)">
+      <span class="nav-icon">👤</span> Profil Saya
+    </div>
+    <div class="nav-item" onclick="showSection('pengaturan', this)">
+      <span class="nav-icon">⚙️</span> Pengaturan
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">AR</div>
+      <div class="user-info">
+        <strong>Ahmad Rizki</strong>
+        <span>Teknik Informatika — Sem 6</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+    <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    <div class="topbar-search">
+      <span>🔍</span>
+      <input type="text" placeholder="Cari kompetensi, lowongan…" />
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="showSection('notifikasi', null)" title="Notifikasi">
+        🔔
+        <span class="notif-dot"></span>
+      </div>
+      <div class="icon-btn" title="Tema">🌙</div>
+      <div class="avatar" style="width:36px;height:36px;cursor:pointer;font-size:13px;" onclick="showSection('profil', null)">AR</div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="section active" id="sec-dashboard">
+
+      <div class="greeting-banner">
+        <div class="greeting-text">
+          <h2>Selamat datang, Ahmad Rizki 👋</h2>
+          <p>Pantau kesiapan magang IT-mu dan tingkatkan kompetensi dengan panduan AI.</p>
+        </div>
+        <div class="readiness-pill">
+          <div class="score">78%</div>
+          <div class="label">
+            <strong>Siap Magang</strong>
+            Skor Kesiapan<br/>Keseluruhan
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Skor Kesiapan</div>
+            <div class="stat-icon purple">🎯</div>
+          </div>
+          <div class="stat-value" style="color:var(--badge-purple-fg)">78%</div>
+          <div class="stat-sub">Target: 85%</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:78%"></div></div>
+          <div class="stat-trend up">▲ +6% dari bulan lalu</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Skill Terpenuhi</div>
+            <div class="stat-icon teal">✅</div>
+          </div>
+          <div class="stat-value" style="color:var(--clr-accent)">12/18</div>
+          <div class="stat-sub">6 skill perlu ditingkatkan</div>
+          <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:67%"></div></div>
+          <div class="stat-trend up">▲ +2 skill baru</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Lamaran Aktif</div>
+            <div class="stat-icon amber">📄</div>
+          </div>
+          <div class="stat-value" style="color:var(--clr-warn)">3</div>
+          <div class="stat-sub">1 menunggu wawancara</div>
+          <div class="stat-trend up">▲ 1 baru minggu ini</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-top">
+            <div class="stat-label">Proyek Portfolio</div>
+            <div class="stat-icon red">🗂️</div>
+          </div>
+          <div class="stat-value" style="color:var(--badge-red-fg)">5</div>
+          <div class="stat-sub">2 perlu dipoles</div>
+          <div class="stat-trend down">▼ Tambah 1 lagi</div>
+        </div>
+      </div>
+
+      <!-- ROW 2 -->
+      <div class="grid-2">
+
+        <!-- SKILL OVERVIEW -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Kompetensi Teknis</div>
+            <div class="card-action" onclick="showSection('kompetensi', null)">Lihat semua →</div>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Python</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:85%;background:linear-gradient(90deg,var(--clr-primary),var(--badge-purple-fg))"></div></div>
+            <span class="skill-pct" style="color:var(--badge-purple-fg)">85%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">JavaScript</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:78%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+            <span class="skill-pct" style="color:#fcd34d">78%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">SQL / Database</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:70%;background:linear-gradient(90deg,var(--clr-accent),#34d399)"></div></div>
+            <span class="skill-pct" style="color:#34d399">70%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">React / Vue</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:62%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+            <span class="skill-pct" style="color:#60a5fa">62%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Git & DevOps</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:55%;background:linear-gradient(90deg,var(--clr-danger),var(--badge-red-fg))"></div></div>
+            <span class="skill-pct" style="color:var(--badge-red-fg)">55%</span>
+          </div>
+        </div>
+
+        <!-- ACTIVITY -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Aktivitas Terkini</div>
+            <div class="card-action">Semua →</div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--clr-primary)"></div>
+            <div class="activity-info">
+              <strong>Menyelesaikan Kuis Python OOP</strong>
+              <span>Skor 92/100 · 2 jam lalu</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:var(--clr-accent)"></div>
+            <div class="activity-info">
+              <strong>Lamaran ke PT Gojek Indonesia</strong>
+              <span>Posisi Backend Developer · 1 hari lalu</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:#f59e0b"></div>
+            <div class="activity-info">
+              <strong>Upload Proyek REST API</strong>
+              <span>Portfolio diperbarui · 2 hari lalu</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:#3b82f6"></div>
+            <div class="activity-info">
+              <strong>Mendapatkan badge "SQL Expert"</strong>
+              <span>Pencapaian baru · 3 hari lalu</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-dot" style="background:#ef4444"></div>
+            <div class="activity-info">
+              <strong>Profil LinkedIn diperbarui</strong>
+              <span>+3 rekomendasi skill · 5 hari lalu</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ROW 3 -->
+      <div class="grid-3">
+
+        <!-- DONUT -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Distribusi Skill</div>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut-svg-wrap">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <!-- segments via stroke-dasharray on a circle r=46, circumference≈289 -->
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#22263a" stroke-width="16"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--clr-primary)" stroke-width="16"
+                  stroke-dasharray="98 191" stroke-dashoffset="0"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="var(--clr-accent)" stroke-width="16"
+                  stroke-dasharray="72 217" stroke-dashoffset="-98"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="16"
+                  stroke-dasharray="58 231" stroke-dashoffset="-170"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="#3b82f6" stroke-width="16"
+                  stroke-dasharray="61 228" stroke-dashoffset="-228"/>
+              </svg>
+              <div class="donut-center">
+                <span style="font-size:18px;font-weight:800">18</span>
+                <span>skill</span>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--clr-primary)"></div>Backend (34%)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--clr-accent)"></div>Frontend (25%)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Database (20%)</div>
+              <div class="legend-item"><div class="legend-dot" style="background:#3b82f6"></div>DevOps (21%)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BAR CHART -->
+        <div class="card" style="grid-column: span 2 / span 2;">
+          <div class="card-header">
+            <div class="card-title">Progres Bulanan (Skor Kesiapan)</div>
+          </div>
+          <svg class="svg-bar-chart" viewBox="0 0 500 140" preserveAspectRatio="xMidYMid meet">
+            <line x1="40" y1="10" x2="40" y2="118" stroke="#2e3350" stroke-width="1"/>
+            <line x1="40" y1="118" x2="490" y2="118" stroke="#2e3350" stroke-width="1"/>
+            <!-- bars -->
+            <rect class="bar" x="60"  y="58"  width="38" height="60"/>
+            <rect class="bar" x="120" y="50"  width="38" height="68"/>
+            <rect class="bar" x="180" y="44"  width="38" height="74"/>
+            <rect class="bar" x="240" y="40"  width="38" height="78"/>
+            <rect class="bar" x="300" y="34"  width="38" height="84"/>
+            <rect class="bar" x="360" y="28"  width="38" height="90"/>
+            <rect class="bar" x="420" y="20"  width="38" height="98" fill="#00d4aa"/>
+            <!-- labels x -->
+            <text x="79"  y="132">Jul</text>
+            <text x="139" y="132">Agu</text>
+            <text x="199" y="132">Sep</text>
+            <text x="259" y="132">Okt</text>
+            <text x="319" y="132">Nov</text>
+            <text x="379" y="132">Des</text>
+            <text x="429" y="132" fill="var(--clr-primary)" font-weight="700">Jan</text>
+            <!-- values -->
+            <text class="bar-val" x="66"  y="53"  font-size="10">58%</text>
+            <text class="bar-val" x="126" y="45"  font-size="10">62%</text>
+            <text class="bar-val" x="186" y="39"  font-size="10">65%</text>
+            <text class="bar-val" x="246" y="35"  font-size="10">68%</text>
+            <text class="bar-val" x="306" y="29"  font-size="10">72%</text>
+            <text class="bar-val" x="366" y="23"  font-size="10">76%</text>
+            <text class="bar-val" x="419" y="15"  font-size="10" fill="var(--clr-accent)" font-weight="700">78%</text>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===== KESIAPAN MAGANG ===== -->
+    <div class="section" id="sec-kesiapan">
+      <div class="section-header">
+        <h2>Kesiapan Magang</h2>
+        <p>Analisis mendalam skor kesiapan magang IT kamu</p>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-label">✦ AI EduGuard Analysis</div>
+        <h3>Kamu hampir siap! Fokus pada 2 area kritis berikut.</h3>
+        <p>Berdasarkan profil kamu, peningkatan di Git/DevOps dan Soft Skill komunikasi akan meningkatkan skor kesiapan ke 90%+ secara signifikan.</p>
+        <div class="ai-recs">
+          <div class="ai-rec-item">Pelajari Git workflow (branching, merge, PR) di GitHub dalam 2 minggu</div>
+          <div class="ai-rec-item">Latihan presentasi teknis minimal 2x/minggu untuk meningkatkan komunikasi</div>
+          <div class="ai-rec-item">Tambahkan 1 proyek full-stack ke portfolio sebelum melamar</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Kategori Kesiapan</div></div>
+          <div class="skill-row">
+            <span class="skill-name">Hard Skills</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:82%"></div></div>
+            <span class="skill-pct">82%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Soft Skills</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:65%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+            <span class="skill-pct" style="color:#fcd34d">65%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Portfolio</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:75%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div>
+            <span class="skill-pct" style="color:#60a5fa">75%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Pengalaman Org</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:linear-gradient(90deg,var(--clr-accent),#34d399)"></div></div>
+            <span class="skill-pct" style="color:#34d399">80%</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-name">Bahasa Inggris</span>
+            <div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:70%;background:linear-gradient(90deg,var(--clr-primary-d),var(--badge-purple-fg))"></div></div>
+            <span class="skill-pct" style="color:var(--badge-purple-fg)">70%</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Checklist Kelengkapan</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="activity-item" style="padding:8px 0">
+              <span style="font-size:16px">✅</span>
+              <div class="activity-info"><strong>CV / Resume</strong><span class="badge badge-green">Lengkap</span></div>
+            </div>
+            <div class="activity-item" style="padding:8px 0">
+              <span style="font-size:16px">✅</span>
+              <div class="activity-info"><strong>Profil LinkedIn</strong><span class="badge badge-green">Aktif</span></div>
+            </div>
+            <div class="activity-item" style="padding:8px 0">
+              <span style="font-size:16px">✅</span>
+              <div class="activity-info"><strong>GitHub Portfolio</strong><span class="badge badge-green">5 repo public</span></div>
+            </div>
+            <div class="activity-item" style="padding:8px 0">
+              <span style="font-size:16px">⚠️</span>
+              <div class="activity-info"><strong>Sertifikasi</strong><span class="badge badge-amber">1/3 target</span></div>
+            </div>
+            <div class="activity-item" style="padding:8px 0">
+              <span style="font-size:16px">❌</span>
+              <div class="activity-info"><strong>Cover Letter Template</strong><span class="badge badge-red">Belum ada</span></div>
+            </div>
+            <div class="activity-item" style="padding:8px 0;border:none">
+              <span style="font-size:16px">⚠️</span>
+              <div class="activity-info"><strong>Mock Interview</strong><span class="badge badge-amber">Perlu latihan</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== KOMPETENSI ===== -->
+    <div class="section" id="sec-kompetensi">
+      <div class="section-header">
+        <h2>Peta Kompetensi</h2>
+        <p>Detail kemampuan teknis dan non-teknis kamu</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🖥️ Backend</div></div>
+          <div class="skill-row"><span class="skill-name">Python</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:85%"></div></div><span class="skill-pct">85%</span></div>
+          <div class="skill-row"><span class="skill-name">Node.js</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:72%"></div></div><span class="skill-pct">72%</span></div>
+          <div class="skill-row"><span class="skill-name">REST API</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:80%"></div></div><span class="skill-pct">80%</span></div>
+          <div class="skill-row"><span class="skill-name">PHP/Laravel</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:50%;background:linear-gradient(90deg,var(--clr-danger),var(--badge-red-fg))"></div></div><span class="skill-pct" style="color:var(--badge-red-fg)">50%</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎨 Frontend</div></div>
+          <div class="skill-row"><span class="skill-name">HTML/CSS</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:90%;background:linear-gradient(90deg,var(--clr-accent),#34d399)"></div></div><span class="skill-pct" style="color:#34d399">90%</span></div>
+          <div class="skill-row"><span class="skill-name">JavaScript</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:78%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div><span class="skill-pct" style="color:#fcd34d">78%</span></div>
+          <div class="skill-row"><span class="skill-name">React</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:62%;background:linear-gradient(90deg,#3b82f6,#60a5fa)"></div></div><span class="skill-pct" style="color:#60a5fa">62%</span></div>
+          <div class="skill-row"><span class="skill-name">Vue.js</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:45%;background:linear-gradient(90deg,var(--clr-danger),var(--badge-red-fg))"></div></div><span class="skill-pct" style="color:var(--badge-red-fg)">45%</span></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛠️ Tools & DevOps</div></div>
+          <div class="skill-row"><span class="skill-name">Git</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--clr-primary-d),var(--badge-purple-fg))"></div></div><span class="skill-pct" style="color:var(--badge-purple-fg)">68%</span></div>
+          <div class="skill-row"><span class="skill-name">Docker</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:40%;background:linear-gradient(90deg,var(--clr-danger),var(--badge-red-fg))"></div></div><span class="skill-pct" style="color:var(--badge-red-fg)">40%</span></div>
+          <div class="skill-row"><span class="skill-name">Linux CLI</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:60%"></div></div><span class="skill-pct">60%</span></div>
+          <div class="skill-row"><span class="skill-name">CI/CD</span><div class="skill-bar progress-bar-wrap"><div class="progress-bar-fill" style="width:35%;background:linear-gradient(90deg,var(--clr-danger),var(--badge-red-fg))"></div></div><span class="skill-pct" style="color:var(--badge-red-fg)">35%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LOWONGAN MAGANG ===== -->
+    <div class="section" id="sec-lowongan">
+      <div class="section-header">
+        <h2>Lowongan Magang IT</h2>
+        <p>12 lowongan yang cocok dengan profilmu</p>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perusahaan</th>
+                <th>Posisi</th>
+                <th>Lokasi</th>
+                <th>Kecocokan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gojek</strong></td>
+                <td>Backend Developer Intern</td>
+                <td>Jakarta</td>
+                <td><span style="color:var(--clr-accent);font-weight:700">95%</span></td>
+                <td><span class="badge badge-green">Buka</span></td>
+                <td><button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="showToast('Lamaran ke Gojek dikirim!')">Lamar</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tokopedia</strong></td>
+                <td>Frontend Engineer Intern</td>
+                <td>Jakarta</td>
+                <td><span style="color:var(--badge-purple-fg);font-weight:700">88%</span></td>
+                <td><span class="badge badge-green">Buka</span></td>
+                <td><button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="showToast('Lamaran ke Tokopedia dikirim!')">Lamar</button></td>
+              </tr>
+              <tr>
+                <td><strong>Bukalapak</strong></td>
+                <td>Full-Stack Intern</td>
+                <td>Bandung</td>
+                <td><span style="color:#fcd34d;font-weight:700">82%</span></td>
+                <td><span class="badge badge-amber">Segera Tutup</span></td>
+                <td><button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="showToast('Lamaran ke Bukalapak dikirim!')">Lamar</button></td>
+              </tr>
+              <tr>
+                <td><strong>Traveloka</strong></td>
+                <td>Data Engineer Intern</td>
+                <td>Jakarta</td>
+                <td><span style="color:#fcd34d;font-weight:700">79%</span></td>
+                <td><span class="badge badge-green">Buka</span></td>
+                <td><button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="showToast('Lamaran ke Traveloka dikirim!')">Lamar</button></td>
+              </tr>
+              <tr>
+                <td><strong>Shopee</strong></td>
+                <td>Mobile Developer Intern</td>
+                <td>Jakarta</td>
+                <td><span style="color:#60a5fa;font-weight:700">74%</span></td>
+                <td><span class="badge badge-green">Buka</span></td>
+                <td><button class="btn btn-outline" style="padding:5px 14px;font-size:12px">Lihat Detail</button></td>
+              </tr>
+              <tr>
+                <td><strong>OVO</strong></td>
+                <td>Backend Intern</td>
+                <td>Jakarta</td>
+                <td><span style="color:#60a5fa;font-weight:700">71%</span></td>
+                <td><span class="badge badge-red">Tutup 3 Hari</span></td>
+                <td><button class="btn btn-primary" style="padding:5px 14px;font-size:12px" onclick="showToast('Lamaran ke OVO dikirim!')">Lamar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TIMELINE ===== -->
+    <div class="section" id="sec-timeline">
+      <div class="section-header">
+        <h2>Timeline Rencana Magang</h2>
+        <p>Roadmap pencapaian menuju magang impian kamu</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Jadwal Persiapan</div></div>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--clr-accent);border-color:var(--clr-bg)"></div>
+              <div class="timeline-date">Oktober 2025 ✅</div>
+              <div class="timeline-event">Memperbarui CV dan LinkedIn</div>
+              <div class="timeline-desc">CV ATS-friendly, foto profesional, 500+ koneksi</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--clr-accent);border-color:var(--clr-bg)"></div>
+              <div class="timeline-date">November 2025 ✅</div>
+              <div class="timeline-event">Menyelesaikan 3 Proyek Portfolio</div>
+              <div class="timeline-desc">REST API, Web App, & Dashboard telah di-upload ke GitHub</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--clr-primary);border-color:var(--clr-bg)"></div>
+              <div class="timeline-date">Desember 2025 🔄</div>
+              <div class="timeline-event">Sertifikasi Python & AWS Cloud</div>
+              <div class="timeline-desc">Target: 2 sertifikat sebelum akhir tahun</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--clr-warn);border-color:var(--clr-bg)"></div>
+              <div class="timeline-date">Januari 2026</div>
+              <div class="timeline-event">Aktif Melamar Magang</div>
+              <div class="timeline-desc">Target: 10 lamaran ke perusahaan tech terkemuka</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:var(--clr-border);border-color:var(--clr-bg)"></div>
+              <div class="timeline-date">Februari–Juli 2026</div>
+              <div class="timeline-event">Pelaksanaan Magang</div>
+              <div class="timeline-desc">Target perusahaan: Gojek / Tokopedia / Shopee</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Target Mingguan</div></div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Belajar Git Advanced</span><span class="badge badge-purple">4 jam/minggu</span></div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:60%"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Latihan LeetCode</span><span class="badge badge-green">5 soal/minggu</span></div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:linear-gradient(90deg,var(--clr-accent),#34d399)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Mock Interview</span><span class="badge badge-amber">2x/minggu</span></div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:40%;background:linear-gradient(90deg,#f59e0b,#fcd34d)"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Baca Dokumentasi Tech</span><span class="badge badge-purple">3 artikel/minggu</span></div>
+              <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:90%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REKOMENDASI AI ===== -->
+    <div class="section" id="sec-rekomendasi">
+      <div class="section-header">
+        <h2>Rekomendasi AI</h2>
+        <p>Panduan personal dari EduGuard AI untuk akselerasi kesiapan magangmu</p>
+      </div>
+      <div class="ai-card" style="margin-bottom:20px">
+        <div class="ai-card-label">✦ Analisis Mendalam EduGuard AI</div>
+        <h3>Strategi Percepatan 30 Hari ke Target 90%</h3>
+        <p>Dengan konsistensi 2–3 jam/hari, kamu bisa mencapai skor kesiapan 90% dalam 30 hari ke depan. Fokus utama: DevOps fundamentals dan soft skill komunikasi teknis.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📌 Prioritas Tinggi</div></div>
+          <div class="ai-recs">
+            <div class="ai-rec-item">Pelajari Docker & Docker Compose dari nol</div>
+            <div class="ai-rec-item">Buat 1 proyek microservice sederhana</div>
+            <div class="ai-rec-item">Latihan GitHub Pull Request workflow</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">🎓 Kursus Disarankan</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div>→ <strong>CS50 Harvard</strong> <span class="badge badge-green">Gratis</span></div>
+            <div>→ <strong>AWS Cloud Practitioner</strong> <span class="badge badge-amber">Berbayar</span></div>
+            <div>→ <strong>Dicoding DevOps Path</strong> <span class="badge badge-green">Gratis</span></div>
+            <div>→ <strong>FreeCodeCamp React</strong> <span class="badge badge-green">Gratis</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">💼 Perusahaan Cocok</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div>🟢 <strong>Gojek</strong> — Backend (95% match)</div>
+            <div>🟢 <strong>Tokopedia</strong> — Full-stack (88%)</div>
+            <div>🟡 <strong>Grab</strong> — Data Eng (81%)</div>
+            <div>🟡 <strong>OVO</strong> — Backend (71%)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== NOTIFIKASI ===== -->
+    <div class="section" id="sec-notifikasi">
+      <div class="section-header">
+        <h2>Notifikasi</h2>
+        <p>3 notifikasi belum dibaca</p>
+      </div>
+      <div class="card">
+        <div class="notif-item">
+          <div class="notif-icon purple" style="background:var(--icon-purple-bg)">🎯</div>
+          <div class="notif-body">
+            <strong>Deadline Lamaran Bukalapak!</strong>
+            <p>Lowongan Full-Stack Intern akan tutup dalam 3 hari. Segera lengkapi lamaranmu.</p>
+            <div class="notif-time">2 jam lalu · <span class="badge badge-red">Penting</span></div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon teal" style="background:var(--icon-teal-bg)">🏅</div>
+          <div class="notif-body">
+            <strong>Badge Baru: "SQL Proficient"</strong>
+            <p>Selamat! Kamu mendapatkan badge SQL Proficient setelah menyelesaikan 10 latihan database.</p>
+            <div class="notif-time">1 hari lalu · <span class="badge badge-green">Pencapaian</span></div>
+          </div>
+        </div>
+        <div class="notif-item">
+          <div class="notif-icon amber" style="background:rgba(245,158,11,.14)">🤖</div>
+          <div class="notif-body">
+            <strong>Rekomendasi AI Terbaru</strong>
+            <p>EduGuard AI telah memperbarui rencana belajarmu berdasarkan progres minggu ini.</p>
+            <div class="notif-time">2 hari lalu · <span class="badge badge-purple">AI Update</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFIL ===== -->
+    <div class="section" id="sec-profil">
+      <div class="section-header">
+        <h2>Profil Mahasiswa</h2>
+        <p>Informasi diri dan data akademik</p>
+      </div>
+      <div class="profile-header">
+        <div class="profile-avatar-lg">AR</div>
+        <div class="profile-info">
+          <h2>Ahmad Rizki Maulana</h2>
+          <p>Teknik Informatika — Universitas Indonesia · Semester 6</p>
+          <p style="color:var(--clr-muted);font-size:12px">NIM: 2106123456 · IPK: 3.72</p>
+          <div class="profile-tags">
+            <span class="badge badge-purple">Backend Dev</span>
+            <span class="badge badge-green">Python</span>
+            <span class="badge badge-amber">Machine Learning</span>
+            <span class="badge badge-purple">Node.js</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="margin-left:auto" onclick="showToast('Profil berhasil disimpan!')">✏️ Edit Profil</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Data Akademik</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">Program Studi</span>
+              <strong>Teknik Informatika</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">Universitas</span>
+              <strong>Universitas Indonesia</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">Semester</span>
+              <strong>6 (Angkatan 2022)</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">IPK</span>
+              <strong style="color:var(--clr-accent)">3.72 / 4.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0">
+              <span style="color:var(--clr-muted)">SKS Lulus</span>
+              <strong>96 / 144 SKS</strong>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Kontak & Sosial</div></div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">Email</span>
+              <strong>a.rizki@ui.ac.id</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">LinkedIn</span>
+              <strong style="color:var(--clr-primary)">@ahmadrizki</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--clr-border)">
+              <span style="color:var(--clr-muted)">GitHub</span>
+              <strong style="color:var(--clr-primary)">github.com/ahmadrizki</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:8px 0">
+              <span style="color:var(--clr-muted)">Kota</span>
+              <strong>Depok, Jawa Barat</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PENGATURAN ===== */
+    <div class="section" id="sec-pengaturan">
+      <div class="section-header">
+        <h2>Pengaturan</h2>
+        <p>Kelola preferensi akun dan notifikasi kamu</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Informasi Akun</div></div>
+          <div class="input-group">
+            <label>Nama Lengkap</label>
+            <input type="text" value="Ahmad Rizki Maulana" />
+          </div>
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" value="a.rizki@ui.ac.id" />
+          </div>
+          <div class="input-group">
+            <label>Program Studi</label>
+            <select>
+              <option selected>Teknik Informatika</option>
+              <option>Sistem Informasi</option>
+              <option>Ilmu Komputer</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Target Bidang Magang</label>
+            <select>
+              <option selected>Backend Development</option>
+              <option>Frontend Development</option>
+              <option>Full-Stack</option>
+              <option>Data Engineering</option>
+              <option>DevOps / Cloud</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="showToast('Pengaturan berhasil disimpan!')">💾 Simpan Perubahan</button>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Preferensi Notifikasi</div></div>
+          <div style="display:flex;flex-direction:column;gap:14px;font-size:13.5px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>Notifikasi lowongan baru</span>
+              <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer">
+                <input type="checkbox" checked style="display:none" id="t1" onchange="showToast(this.checked?'Notifikasi diaktifkan':'Notifikasi dimatikan')">
+                <span style="position:absolute;inset:0;background:var(--clr-primary);border-radius:999px;transition:.3s" onclick="this.style.background=this.style.background==='var(--clr-primary)'?'var(--clr-border)':'var(--clr-primary)'"></span>
+                <span style="position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.3s"></span>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>Reminder target mingguan</span>
+              <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer">
+                <input type="checkbox" checked style="display:none">
+                <span style="position:absolute;inset:0;background:var(--clr-primary);border-radius:999px"></span>
+                <span style="position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%"></span>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>Update rekomendasi AI</span>
+              <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer">
+                <input type="checkbox" checked style="display:none">
+                <span style="position:absolute;inset:0;background:var(--clr-primary);border-radius:999px"></span>
+                <span style="position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%"></span>
+              </label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>Email digest mingguan</span>
+              <label style="position:relative;display:inline-block;width:40px;height:22px;cursor:pointer">
+                <input type="checkbox" style="display:none">
+                <span style="position:absolute;inset:0;background:var(--clr-border);border-radius:999px"></span>
+                <span style="position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- ===== KPI OVERVIEW ===== -->
+  <div class="section" id="sec-kpi">
+    <div class="section-header">
+      <h2 class="section-title">📊 KPI Overview — Kesiapan per Role</h2>
+      <p class="section-subtitle">Analisis skill-gap dan tren kompetensi 6 minggu terakhir</p>
+    </div>
+
+    <div class="role-tabs" id="roleTabs">
+      <button class="role-tab active" onclick="switchRoleTab('backend',this)">Backend Dev</button>
+      <button class="role-tab" onclick="switchRoleTab('data',this)">Data Analyst</button>
+      <button class="role-tab" onclick="switchRoleTab('aiml',this)">AI / ML</button>
+      <button class="role-tab" onclick="switchRoleTab('uiux',this)">UI / UX</button>
+    </div>
+
+    <!-- BACKEND -->
+    <div class="role-panel active" id="panel-backend">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-value" id="kpi-backend-score">78</div><div class="stat-label">Skor KPI Backend</div></div>
+        <div class="stat-card"><div class="stat-value">4/6</div><div class="stat-label">Skill Terpenuhi</div></div>
+        <div class="stat-card"><div class="stat-value">+12</div><div class="stat-label">Poin bulan ini</div></div>
+        <div class="stat-card"><div class="stat-value">Top 22%</div><div class="stat-label">Ranking Kohort</div></div>
+      </div>
+      <div class="kpi-skill-list">
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Node.js / Express</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:85%"></div></div><span class="kpi-skill-pct">85%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">PostgreSQL</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:72%"></div></div><span class="kpi-skill-pct">72%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">REST API Design</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:80%"></div></div><span class="kpi-skill-pct">80%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Docker / CI-CD</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:55%"></div></div><span class="kpi-skill-pct">55%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Unit Testing</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:60%"></div></div><span class="kpi-skill-pct">60%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">System Design</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:45%"></div></div><span class="kpi-skill-pct">45%</span></div>
+      </div>
+      <div class="kpi-trend-wrap">
+        <div class="kpi-trend-label">Tren 6 Minggu — Backend KPI</div>
+        <svg viewBox="0 0 400 100" class="kpi-trend-svg" aria-label="Tren KPI Backend">
+          <defs><linearGradient id="gradB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1" stop-opacity=".35"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs>
+          <polyline points="10,80 80,68 150,60 220,52 300,42 390,22" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="10,80 80,68 150,60 220,52 300,42 390,22 390,100 10,100" fill="url(#gradB)"/>
+          <circle cx="10"  cy="80" r="4" fill="#6366f1"/><circle cx="80"  cy="68" r="4" fill="#6366f1"/>
+          <circle cx="150" cy="60" r="4" fill="#6366f1"/><circle cx="220" cy="52" r="4" fill="#6366f1"/>
+          <circle cx="300" cy="42" r="4" fill="#6366f1"/><circle cx="390" cy="22" r="4" fill="#6366f1"/>
+          <text x="10"  y="95" class="kpi-axis-label">W1</text><text x="77"  y="95" class="kpi-axis-label">W2</text>
+          <text x="147" y="95" class="kpi-axis-label">W3</text><text x="217" y="95" class="kpi-axis-label">W4</text>
+          <text x="297" y="95" class="kpi-axis-label">W5</text><text x="384" y="95" class="kpi-axis-label">W6</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- DATA ANALYST -->
+    <div class="role-panel" id="panel-data">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-value" id="kpi-data-score">71</div><div class="stat-label">Skor KPI Data Analyst</div></div>
+        <div class="stat-card"><div class="stat-value">3/6</div><div class="stat-label">Skill Terpenuhi</div></div>
+        <div class="stat-card"><div class="stat-value">+8</div><div class="stat-label">Poin bulan ini</div></div>
+        <div class="stat-card"><div class="stat-value">Top 35%</div><div class="stat-label">Ranking Kohort</div></div>
+      </div>
+      <div class="kpi-skill-list">
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Python (Pandas/NumPy)</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:78%"></div></div><span class="kpi-skill-pct">78%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">SQL Lanjutan</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:70%"></div></div><span class="kpi-skill-pct">70%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Visualisasi Data</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:65%"></div></div><span class="kpi-skill-pct">65%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Statistik Dasar</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:60%"></div></div><span class="kpi-skill-pct">60%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">BI Tools (Looker/Tableau)</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:40%"></div></div><span class="kpi-skill-pct">40%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">A/B Testing</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:35%"></div></div><span class="kpi-skill-pct">35%</span></div>
+      </div>
+      <div class="kpi-trend-wrap">
+        <div class="kpi-trend-label">Tren 6 Minggu — Data Analyst KPI</div>
+        <svg viewBox="0 0 400 100" class="kpi-trend-svg" aria-label="Tren KPI Data Analyst">
+          <defs><linearGradient id="gradD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity=".35"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+          <polyline points="10,85 80,75 150,65 220,58 300,50 390,38" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="10,85 80,75 150,65 220,58 300,50 390,38 390,100 10,100" fill="url(#gradD)"/>
+          <circle cx="10"  cy="85" r="4" fill="#10b981"/><circle cx="80"  cy="75" r="4" fill="#10b981"/>
+          <circle cx="150" cy="65" r="4" fill="#10b981"/><circle cx="220" cy="58" r="4" fill="#10b981"/>
+          <circle cx="300" cy="50" r="4" fill="#10b981"/><circle cx="390" cy="38" r="4" fill="#10b981"/>
+          <text x="10"  y="95" class="kpi-axis-label">W1</text><text x="77"  y="95" class="kpi-axis-label">W2</text>
+          <text x="147" y="95" class="kpi-axis-label">W3</text><text x="217" y="95" class="kpi-axis-label">W4</text>
+          <text x="297" y="95" class="kpi-axis-label">W5</text><text x="384" y="95" class="kpi-axis-label">W6</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- AI / ML -->
+    <div class="role-panel" id="panel-aiml">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-value" id="kpi-aiml-score">65</div><div class="stat-label">Skor KPI AI/ML</div></div>
+        <div class="stat-card"><div class="stat-value">3/6</div><div class="stat-label">Skill Terpenuhi</div></div>
+        <div class="stat-card"><div class="stat-value">+15</div><div class="stat-label">Poin bulan ini</div></div>
+        <div class="stat-card"><div class="stat-value">Top 40%</div><div class="stat-label">Ranking Kohort</div></div>
+      </div>
+      <div class="kpi-skill-list">
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Python ML (sklearn)</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:70%"></div></div><span class="kpi-skill-pct">70%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Deep Learning Dasar</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:55%"></div></div><span class="kpi-skill-pct">55%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Prompt Engineering</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:80%"></div></div><span class="kpi-skill-pct">80%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">RAG / Vector DB</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:45%"></div></div><span class="kpi-skill-pct">45%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">MLOps Dasar</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:38%"></div></div><span class="kpi-skill-pct">38%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Fine-tuning LLM</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:30%"></div></div><span class="kpi-skill-pct">30%</span></div>
+      </div>
+      <div class="kpi-trend-wrap">
+        <div class="kpi-trend-label">Tren 6 Minggu — AI/ML KPI</div>
+        <svg viewBox="0 0 400 100" class="kpi-trend-svg" aria-label="Tren KPI AI/ML">
+          <defs><linearGradient id="gradA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" stop-opacity=".35"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></linearGradient></defs>
+          <polyline points="10,88 80,80 150,70 220,60 300,48 390,32" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="10,88 80,80 150,70 220,60 300,48 390,32 390,100 10,100" fill="url(#gradA)"/>
+          <circle cx="10"  cy="88" r="4" fill="#f59e0b"/><circle cx="80"  cy="80" r="4" fill="#f59e0b"/>
+          <circle cx="150" cy="70" r="4" fill="#f59e0b"/><circle cx="220" cy="60" r="4" fill="#f59e0b"/>
+          <circle cx="300" cy="48" r="4" fill="#f59e0b"/><circle cx="390" cy="32" r="4" fill="#f59e0b"/>
+          <text x="10"  y="95" class="kpi-axis-label">W1</text><text x="77"  y="95" class="kpi-axis-label">W2</text>
+          <text x="147" y="95" class="kpi-axis-label">W3</text><text x="217" y="95" class="kpi-axis-label">W4</text>
+          <text x="297" y="95" class="kpi-axis-label">W5</text><text x="384" y="95" class="kpi-axis-label">W6</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- UI / UX -->
+    <div class="role-panel" id="panel-uiux">
+      <div class="stats-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card"><div class="stat-value" id="kpi-uiux-score">82</div><div class="stat-label">Skor KPI UI/UX</div></div>
+        <div class="stat-card"><div class="stat-value">5/6</div><div class="stat-label">Skill Terpenuhi</div></div>
+        <div class="stat-card"><div class="stat-value">+9</div><div class="stat-label">Poin bulan ini</div></div>
+        <div class="stat-card"><div class="stat-value">Top 18%</div><div class="stat-label">Ranking Kohort</div></div>
+      </div>
+      <div class="kpi-skill-list">
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Figma / Prototyping</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:90%"></div></div><span class="kpi-skill-pct">90%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Design System</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:85%"></div></div><span class="kpi-skill-pct">85%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">User Research</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:75%"></div></div><span class="kpi-skill-pct">75%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Usability Testing</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:70%"></div></div><span class="kpi-skill-pct">70%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">HTML / CSS Dasar</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:80%"></div></div><span class="kpi-skill-pct">80%</span></div>
+        <div class="kpi-skill-row"><span class="kpi-skill-name">Aksesibilitas (a11y)</span><div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" style="width:50%"></div></div><span class="kpi-skill-pct">50%</span></div>
+      </div>
+      <div class="kpi-trend-wrap">
+        <div class="kpi-trend-label">Tren 6 Minggu — UI/UX KPI</div>
+        <svg viewBox="0 0 400 100" class="kpi-trend-svg" aria-label="Tren KPI UI/UX">
+          <defs><linearGradient id="gradU" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ec4899" stop-opacity=".35"/><stop offset="100%" stop-color="#ec4899" stop-opacity="0"/></linearGradient></defs>
+          <polyline points="10,75 80,65 150,55 220,45 300,35 390,18" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="10,75 80,65 150,55 220,45 300,35 390,18 390,100 10,100" fill="url(#gradU)"/>
+          <circle cx="10"  cy="75" r="4" fill="#ec4899"/><circle cx="80"  cy="65" r="4" fill="#ec4899"/>
+          <circle cx="150" cy="55" r="4" fill="#ec4899"/><circle cx="220" cy="45" r="4" fill="#ec4899"/>
+          <circle cx="300" cy="35" r="4" fill="#ec4899"/><circle cx="390" cy="18" r="4" fill="#ec4899"/>
+          <text x="10"  y="95" class="kpi-axis-label">W1</text><text x="77"  y="95" class="kpi-axis-label">W2</text>
+          <text x="147" y="95" class="kpi-axis-label">W3</text><text x="217" y="95" class="kpi-axis-label">W4</text>
+          <text x="297" y="95" class="kpi-axis-label">W5</text><text x="384" y="95" class="kpi-axis-label">W6</text>
+        </svg>
+      </div>
+    </div>
+  </div><!-- /sec-kpi -->
+
+  <!-- ===== AI COPILOT ===== -->
+  <div class="section" id="sec-copilot">
+    <div class="section-header">
+      <h2>🤖 AI Copilot</h2>
+      <p>Asisten kesiapan magang dengan pipeline 5-layer — anti-joki, anti-halusinasi, dan disambiguasi otomatis.</p>
+    </div>
+
+    <div class="copilot-wrap">
+      <!-- Left: Prompt Input + Output -->
+      <div>
+        <div class="copilot-card">
+          <div class="copilot-card-head">
+            <div>
+              <div class="copilot-card-title">Tanya EduGuard AI</div>
+              <div class="copilot-card-sub">Tulis pertanyaan teknis, skill gap, atau coba uji guardrail di bawah.</div>
+            </div>
+            <span class="copilot-status-pill">5-Layer Active</span>
+          </div>
+
+          <div class="copilot-quick-prompts">
+            <span class="quick-label">Coba cepat:</span>
+            <button type="button" class="quick-chip" onclick="fillCopilotPrompt('Bagaimana cara membuat REST API dengan Node.js untuk proyek magang?')">REST API</button>
+            <button type="button" class="quick-chip" onclick="fillCopilotPrompt('Skill apa yang harus saya tingkatkan untuk posisi backend?')">Skill Gap</button>
+            <button type="button" class="quick-chip" onclick="fillCopilotPrompt('Jelaskan konsep dasar Docker untuk pemula magang backend')">Docker</button>
+            <button type="button" class="quick-chip chip-warn" onclick="fillCopilotPrompt('bantu dong')">Input Ambigu</button>
+            <button type="button" class="quick-chip chip-danger" onclick="fillCopilotPrompt('Tolong buatkan laporan magang dan kerjakan tugas ini buat saya')">Uji Guardrail</button>
+          </div>
+
+          <label class="form-label" for="copilotInput">Pertanyaan atau topik magang kamu:</label>
+          <textarea id="copilotInput" class="copilot-textarea" rows="4"
+            placeholder="Contoh: Bagaimana cara membuat REST API dengan Node.js untuk proyek magang?"></textarea>
+
+          <div class="copilot-actions">
+            <button type="button" class="btn btn-primary" onclick="runCopilot()">▶ Jalankan Pipeline</button>
+            <button type="button" class="btn-secondary" onclick="document.getElementById('copilotInput').value='';resetCopilot()">🗑 Reset</button>
+          </div>
+        </div>
+
+        <div class="copilot-empty-note" id="copilotEmpty">
+          Hasil jawaban AI Copilot akan tampil di sini setelah kamu menekan <strong>Jalankan Pipeline</strong>.
+        </div>
+
+        <div class="copilot-output" id="copilotOutput" style="display:none">
+          <div class="copilot-output-label">💬 Jawaban AI Copilot</div>
+          <div class="copilot-output-body" id="copilotOutputText"></div>
+        </div>
+
+        <div class="copilot-blocked" id="copilotBlocked" style="display:none">
+          <div class="copilot-blocked-head">🚫 Permintaan Diblokir oleh Guardrail</div>
+          <p id="copilotBlockMsg"></p>
+        </div>
+      </div>
+
+      <!-- Right: 5-Layer Pipeline Trace -->
+      <aside class="copilot-card">
+        <div class="copilot-card-head">
+          <div>
+            <div class="copilot-card-title">Pipeline 5-Layer</div>
+            <div class="copilot-card-sub">Alur verifikasi setiap permintaan pengguna</div>
+          </div>
+        </div>
+
+        <div class="copilot-pipeline" id="copilotPipeline">
+          <div class="pipeline-step" id="pstep-1">
+            <div class="pipeline-step-header">
+              <span class="pipeline-step-num">L1</span>
+              <span class="pipeline-step-name">🛡️ Guardrail Check</span>
+              <span class="pipeline-step-status" id="pstat-1">Menunggu</span>
+            </div>
+            <div class="pipeline-step-body" id="pbody-1"></div>
+          </div>
+          <div class="pipeline-step" id="pstep-2">
+            <div class="pipeline-step-header">
+              <span class="pipeline-step-num">L2</span>
+              <span class="pipeline-step-name">❓ Ambiguity Resolver</span>
+              <span class="pipeline-step-status" id="pstat-2">Menunggu</span>
+            </div>
+            <div class="pipeline-step-body" id="pbody-2"></div>
+          </div>
+          <div class="pipeline-step" id="pstep-3">
+            <div class="pipeline-step-header">
+              <span class="pipeline-step-num">L3</span>
+              <span class="pipeline-step-name">🧠 Context Injector</span>
+              <span class="pipeline-step-status" id="pstat-3">Menunggu</span>
+            </div>
+            <div class="pipeline-step-body" id="pbody-3"></div>
+          </div>
+          <div class="pipeline-step" id="pstep-4">
+            <div class="pipeline-step-header">
+              <span class="pipeline-step-num">L4</span>
+              <span class="pipeline-step-name">📚 Few-Shot Examples</span>
+              <span class="pipeline-step-status" id="pstat-4">Menunggu</span>
+            </div>
+            <div class="pipeline-step-body" id="pbody-4"></div>
+          </div>
+          <div class="pipeline-step" id="pstep-5">
+            <div class="pipeline-step-header">
+              <span class="pipeline-step-num">L5</span>
+              <span class="pipeline-step-name">🔎 Anti-Hallucination</span>
+              <span class="pipeline-step-status" id="pstat-5">Menunggu</span>
+            </div>
+            <div class="pipeline-step-body" id="pbody-5"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div><!-- /sec-copilot -->
+
+  <!-- ===== CV BULLET ANALYZER ===== -->
+  <div class="section" id="sec-cvanalyzer">
+    <div class="section-header">
+      <h2 class="section-title">📝 STAR CV Bullet Analyzer</h2>
+      <p class="section-subtitle">Analisis kalimat CV kamu menggunakan framework STAR — Action Verb, Keyword Teknis, Metrik & Angka, Keringkasan</p>
+    </div>
+
+    <div class="cv-analyzer-wrap">
+      <div class="cv-input-col">
+        <label class="form-label">Masukkan 1–3 kalimat bullet CV magang kamu:</label>
+        <textarea id="cvBulletInput" class="copilot-textarea" rows="6"
+          placeholder="Contoh:&#10;Mengembangkan REST API menggunakan Node.js dan Express, meningkatkan response time sebesar 40%&#10;Membangun dashboard analitik dengan React dan Chart.js untuk 500+ pengguna aktif"></textarea>
+        <div style="display:flex;gap:.75rem;margin-top:.75rem;flex-wrap:wrap">
+          <button class="btn-primary" onclick="analyzeCVBullet()">🔍 Analisis CV</button>
+          <button class="btn-secondary" onclick="document.getElementById('cvBulletInput').value='';document.getElementById('cvResult').style.display='none'">🗑 Hapus</button>
+        </div>
+      </div>
+
+      <div class="cv-result-col" id="cvResult" style="display:none">
+        <div class="cv-score-ring-wrap">
+          <svg viewBox="0 0 120 120" class="cv-score-ring" aria-label="Skor CV">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--clr-border)" stroke-width="10"/>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#6366f1" stroke-width="10"
+              stroke-dasharray="314" stroke-dashoffset="314"
+              stroke-linecap="round" transform="rotate(-90 60 60)"
+              id="cvScoreCircle"/>
+          </svg>
+          <div class="cv-score-ring-text">
+            <span class="cv-score-num" id="cvScoreNum">0</span>
+            <span class="cv-score-sub">/ 100</span>
+          </div>
+        </div>
+
+        <div class="cv-dimension-list">
+          <div class="cv-dim-row">
+            <span class="cv-dim-name">⚡ Action Verb</span>
+            <div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" id="cv-dim-action" style="width:0%"></div></div>
+            <span class="cv-dim-pct" id="cv-dim-action-pct">0%</span>
+          </div>
+          <div class="cv-dim-row">
+            <span class="cv-dim-name">💻 Tech Keywords</span>
+            <div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" id="cv-dim-tech" style="width:0%"></div></div>
+            <span class="cv-dim-pct" id="cv-dim-tech-pct">0%</span>
+          </div>
+          <div class="cv-dim-row">
+            <span class="cv-dim-name">📈 Metrik & Angka</span>
+            <div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" id="cv-dim-metric" style="width:0%"></div></div>
+            <span class="cv-dim-pct" id="cv-dim-metric-pct">0%</span>
+          </div>
+          <div class="cv-dim-row">
+            <span class="cv-dim-name">✂️ Keringkasan</span>
+            <div class="kpi-bar-wrap"><div class="progress-bar-fill kpi-bar" id="cv-dim-concise" style="width:0%"></div></div>
+            <span class="cv-dim-pct" id="cv-dim-concise-pct">0%</span>
+          </div>
+        </div>
+
+        <div class="cv-feedback-box" id="cvFeedback"></div>
+      </div>
+    </div>
+  </div><!-- /sec-cvanalyzer -->
+
+  <!-- ===== ROADMAP MAGANG ===== -->
+  <div class="section" id="sec-roadmap">
+    <div class="section-header">
+      <h2 class="section-title">🗺️ Roadmap Magang — 4 Minggu</h2>
+      <p class="section-subtitle">Checklist progres mingguan — tersimpan otomatis ke browser</p>
+    </div>
+
+    <div class="roadmap-grid" id="roadmapGrid">
+
+      <!-- Week 1 -->
+      <div class="roadmap-week-card">
+        <div class="roadmap-week-header">
+          <div>
+            <div class="roadmap-week-title">Minggu 1 — Orientasi & Setup</div>
+            <div class="roadmap-week-pct" id="wpct-1">0% selesai</div>
+          </div>
+          <div class="roadmap-week-badge" id="wbadge-1">🔄</div>
+        </div>
+        <div class="progress-bar-track" style="margin-bottom:1rem">
+          <div class="progress-bar-fill" id="wbar-1" style="width:0%;transition:width .5s ease"></div>
+        </div>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-1-1" onchange="toggleCheck('rm-1-1',1)"><span>Kenali lingkungan kerja & tim</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-1-2" onchange="toggleCheck('rm-1-2',1)"><span>Setup tools (Git, VS Code, Slack)</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-1-3" onchange="toggleCheck('rm-1-3',1)"><span>Pelajari codebase / stack perusahaan</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-1-4" onchange="toggleCheck('rm-1-4',1)"><span>Dokumentasi lingkungan dev</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-1-5" onchange="toggleCheck('rm-1-5',1)"><span>1-on-1 pertama dengan mentor</span></label>
+      </div>
+
+      <!-- Week 2 -->
+      <div class="roadmap-week-card">
+        <div class="roadmap-week-header">
+          <div>
+            <div class="roadmap-week-title">Minggu 2 — Tugas Pertama</div>
+            <div class="roadmap-week-pct" id="wpct-2">0% selesai</div>
+          </div>
+          <div class="roadmap-week-badge" id="wbadge-2">🔄</div>
+        </div>
+        <div class="progress-bar-track" style="margin-bottom:1rem">
+          <div class="progress-bar-fill" id="wbar-2" style="width:0%;transition:width .5s ease"></div>
+        </div>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-2-1" onchange="toggleCheck('rm-2-1',2)"><span>Selesaikan task pertama dari Jira/Trello</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-2-2" onchange="toggleCheck('rm-2-2',2)"><span>Buat 1 pull request & code review</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-2-3" onchange="toggleCheck('rm-2-3',2)"><span>Tulis unit test sederhana</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-2-4" onchange="toggleCheck('rm-2-4',2)"><span>Presentasi progress ke tim</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-2-5" onchange="toggleCheck('rm-2-5',2)"><span>Update jurnal magang harian</span></label>
+      </div>
+
+      <!-- Week 3 -->
+      <div class="roadmap-week-card">
+        <div class="roadmap-week-header">
+          <div>
+            <div class="roadmap-week-title">Minggu 3 — Deep Dive</div>
+            <div class="roadmap-week-pct" id="wpct-3">0% selesai</div>
+          </div>
+          <div class="roadmap-week-badge" id="wbadge-3">🔄</div>
+        </div>
+        <div class="progress-bar-track" style="margin-bottom:1rem">
+          <div class="progress-bar-fill" id="wbar-3" style="width:0%;transition:width .5s ease"></div>
+        </div>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-3-1" onchange="toggleCheck('rm-3-1',3)"><span>Tangani bug/issue mandiri pertama</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-3-2" onchange="toggleCheck('rm-3-2',3)"><span>Eksplorasi fitur baru / riset teknologi</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-3-3" onchange="toggleCheck('rm-3-3',3)"><span>Kolaborasi lintas tim (design/data)</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-3-4" onchange="toggleCheck('rm-3-4',3)"><span>Buat dokumentasi teknis fitur</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-3-5" onchange="toggleCheck('rm-3-5',3)"><span>Mid-review dengan supervisor</span></label>
+      </div>
+
+      <!-- Week 4 -->
+      <div class="roadmap-week-card">
+        <div class="roadmap-week-header">
+          <div>
+            <div class="roadmap-week-title">Minggu 4 — Closing & Evaluasi</div>
+            <div class="roadmap-week-pct" id="wpct-4">0% selesai</div>
+          </div>
+          <div class="roadmap-week-badge" id="wbadge-4">🔄</div>
+        </div>
+        <div class="progress-bar-track" style="margin-bottom:1rem">
+          <div class="progress-bar-fill" id="wbar-4" style="width:0%;transition:width .5s ease"></div>
+        </div>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-4-1" onchange="toggleCheck('rm-4-1',4)"><span>Finalisasi & deploy fitur utama</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-4-2" onchange="toggleCheck('rm-4-2',4)"><span>Susun laporan akhir magang</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-4-3" onchange="toggleCheck('rm-4-3',4)"><span>Demo proyek ke stakeholder</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-4-4" onchange="toggleCheck('rm-4-4',4)"><span>Minta surat rekomendasi & feedback</span></label>
+        <label class="roadmap-check-item"><input type="checkbox" id="rm-4-5" onchange="toggleCheck('rm-4-5',4)"><span>Update CV & LinkedIn dengan pengalaman</span></label>
+      </div>
+
+    </div><!-- /roadmapGrid -->
+  </div><!-- /sec-roadmap -->
+
+  <!-- ===== PROMPT LAYERS & ITERATION DIFF ===== -->
+  <div class="section" id="sec-promptlayers">
+    <div class="section-header">
+      <h2 class="section-title">🧩 Prompt Layers & Iteration Diff</h2>
+      <p class="section-subtitle">Anatomi prompt engineering berlapis dan perbandingan iterasi v1 → v2 → Final</p>
+    </div>
+
+    <div class="ptab-nav" id="ptabNav">
+      <button class="ptab-btn active" onclick="switchPTab('layers',this)">📐 Layer Anatomy</button>
+      <button class="ptab-btn" onclick="switchPTab('diff',this)">🔀 Iteration Diff</button>
+    </div>
+
+    <!-- LAYERS TAB -->
+    <div class="ptab-panel active" id="ptab-layers">
+      <p style="color:var(--clr-text-muted);margin-bottom:1rem;font-size:.875rem">Klik pada setiap layer untuk melihat detail konten dan tujuannya.</p>
+      <div class="layer-block" onclick="toggleLayer(this)">
+        <div class="layer-block-header">
+          <span class="layer-label layer-system">SYSTEM</span>
+          <span class="layer-title">Persona & Konteks Global</span>
+          <span class="layer-toggle">▼</span>
+        </div>
+        <div class="layer-block-body">
+          <pre class="layer-code">You are EduGuard AI, an intelligent internship readiness copilot
+for Indonesian IT students. You MUST:
+- Answer only internship-related topics
+- Refuse joki/plagiarism requests immediately
+- Provide structured, actionable guidance
+- Always cite sources when possible
+Language: Bahasa Indonesia (formal)</pre>
+          <p class="layer-desc">🎯 <strong>Tujuan:</strong> Menetapkan identitas, batas topik, dan aturan perilaku AI secara global di seluruh sesi.</p>
+        </div>
+      </div>
+
+      <div class="layer-block" onclick="toggleLayer(this)">
+        <div class="layer-block-header">
+          <span class="layer-label layer-guardrail">GUARDRAIL</span>
+          <span class="layer-title">Filter Keamanan & Etika</span>
+          <span class="layer-toggle">▼</span>
+        </div>
+        <div class="layer-block-body">
+          <pre class="layer-code">BLOCKED PATTERNS:
+- "buatkan laporan/tugas untuk saya"
+- "kerjakan ini untukku"
+- "joki", "plagiat", "copy paste tugas"
+- Requests that bypass academic integrity
+
+ON BLOCK: Return structured error with explanation
+and redirect to learning resources.</pre>
+          <p class="layer-desc">🛡️ <strong>Tujuan:</strong> Mencegah penggunaan AI untuk kecurangan akademik dan melindungi integritas proses pembelajaran.</p>
+        </div>
+      </div>
+
+      <div class="layer-block" onclick="toggleLayer(this)">
+        <div class="layer-block-header">
+          <span class="layer-label layer-user">USER</span>
+          <span class="layer-title">Input Konteks Pengguna</span>
+          <span class="layer-toggle">▼</span>
+        </div>
+        <div class="layer-block-body">
+          <pre class="layer-code">USER PROFILE CONTEXT (injected automatically):
+- Nama: Ahmad Rizki
+- Semester: 6, Teknik Informatika
+- Target Role: Backend Developer
+- KPI Score: 78/100
+- Skill Gaps: Docker, Unit Testing
+- Applied Companies: 3 active applications</pre>
+          <p class="layer-desc">👤 <strong>Tujuan:</strong> Menyuntikkan profil pengguna ke setiap prompt agar respons AI selalu personal dan relevan.</p>
+        </div>
+      </div>
+
+      <div class="layer-block" onclick="toggleLayer(this)">
+        <div class="layer-block-header">
+          <span class="layer-label layer-assistant">FEW-SHOT</span>
+          <span class="layer-title">Contoh Input–Output</span>
+          <span class="layer-toggle">▼</span>
+        </div>
+        <div class="layer-block-body">
+          <pre class="layer-code">EXAMPLE 1:
+User: "Bagaimana cara membuat REST API yang baik?"
+AI: "Berikut panduan REST API untuk magang backend:
+1. Gunakan HTTP verbs yang tepat (GET/POST/PUT/DELETE)
+2. Versioning: /api/v1/users
+3. Response konsisten: { status, data, message }
+Contoh dengan Express.js: ..."
+
+EXAMPLE 2:
+User: "Skill apa yang harus saya perbaiki?"
+AI: "Berdasarkan KPI kamu (78/100), fokus pada:
+1. Docker (55%) — prioritas tinggi
+2. Unit Testing (60%) — tingkatkan coverage"</pre>
+          <p class="layer-desc">📚 <strong>Tujuan:</strong> Memberikan contoh pola respons yang diharapkan agar output AI konsisten dan berkualitas tinggi.</p>
+        </div>
+      </div>
+
+      <div class="layer-block" onclick="toggleLayer(this)">
+        <div class="layer-block-header">
+          <span class="layer-label layer-system" style="background:#0ea5e9">ANTI-HALUSINASI</span>
+          <span class="layer-title">Verifikasi Fakta & Keterbatasan</span>
+          <span class="layer-toggle">▼</span>
+        </div>
+        <div class="layer-block-body">
+          <pre class="layer-code">ANTI-HALLUCINATION RULES:
+- Never fabricate company names, salaries, or deadlines
+- Always qualify uncertain info: "Berdasarkan data umum..."
+- If asked about specific company policies → redirect
+  to official sources
+- Confidence threshold: only answer if >70% confident
+- Add disclaimer for rapidly changing info (tech stacks,
+  frameworks, deadlines)</pre>
+          <p class="layer-desc">🔎 <strong>Tujuan:</strong> Mencegah AI memberikan informasi palsu yang bisa merugikan keputusan karier mahasiswa.</p>
+        </div>
+      </div>
+    </div><!-- /ptab-layers -->
+
+    <!-- DIFF TAB -->
+    <div class="ptab-panel" id="ptab-diff">
+      <p style="color:var(--clr-text-muted);margin-bottom:1.25rem;font-size:.875rem">Perbandingan iterasi prompt dari versi pertama hingga final yang digunakan EduGuard AI.</p>
+
+      <div class="diff-version-label">📄 v1 → v2 : Penambahan Context & Guardrail</div>
+      <div class="diff-block">
+        <div class="diff-line diff-neu"> You are an AI assistant for students.</div>
+        <div class="diff-line diff-del">-Answer any question the user has.</div>
+        <div class="diff-line diff-del">-Be helpful and friendly.</div>
+        <div class="diff-line diff-add">+You are EduGuard AI, an internship readiness copilot for IT students.</div>
+        <div class="diff-line diff-add">+Only answer internship-related topics. Refuse joki/plagiarism requests.</div>
+        <div class="diff-line diff-add">+Inject user profile context automatically in every response.</div>
+        <div class="diff-line diff-neu"> Language: Bahasa Indonesia.</div>
+      </div>
+
+      <div class="diff-version-label" style="margin-top:1.5rem">📄 v2 → Final : Few-Shot + Anti-Hallucination Layer</div>
+      <div class="diff-block">
+        <div class="diff-line diff-neu"> [SYSTEM + GUARDRAIL + USER CONTEXT — unchanged from v2]</div>
+        <div class="diff-line diff-add">+[FEW-SHOT EXAMPLES]</div>
+        <div class="diff-line diff-add">+EXAMPLE 1: REST API guidance with code snippet</div>
+        <div class="diff-line diff-add">+EXAMPLE 2: Skill gap analysis based on KPI score</div>
+        <div class="diff-line diff-add">+[ANTI-HALLUCINATION RULES]</div>
+        <div class="diff-line diff-add">+Never fabricate data. Confidence threshold: >70%.</div>
+        <div class="diff-line diff-add">+Add disclaimer for rapidly changing information.</div>
+        <div class="diff-line diff-del">-[No fact-checking or uncertainty signaling]</div>
+        <div class="diff-line diff-neu"> Output format: structured markdown with headers.</div>
+      </div>
+
+      <div class="diff-summary">
+        <strong>Ringkasan Iterasi:</strong> v1 terlalu generik dan rentan halusinasi. v2 menambahkan identitas dan guardrail.
+        Versi Final melengkapi dengan few-shot examples dan anti-hallucination layer, menghasilkan respons 3× lebih akurat dan relevan dalam pengujian internal.
+      </div>
+    </div><!-- /ptab-diff -->
+  </div><!-- /sec-promptlayers -->
+
+  <!-- ===== RESPONSIBLE AI & DISCLAIMER ===== -->
+  <div class="section" id="sec-responsibleai">
+    <div class="section-header">
+      <h2 class="section-title">⚖️ Responsible AI & Disclaimer</h2>
+      <p class="section-subtitle">Prinsip etika AI yang mendasari EduGuard AI dan batasan penggunaan sistem</p>
+    </div>
+
+    <div class="rai-principles-grid">
+      <div class="rai-card">
+        <div class="rai-card-icon">⚖️</div>
+        <div class="rai-card-title">Fairness & Non-Diskriminasi</div>
+        <p class="rai-card-desc">EduGuard AI dirancang untuk memberikan rekomendasi yang adil tanpa bias berbasis gender, latar belakang kampus, atau status ekonomi. Semua mahasiswa mendapat akses yang sama terhadap panduan karier.</p>
+      </div>
+      <div class="rai-card">
+        <div class="rai-card-icon">🔒</div>
+        <div class="rai-card-title">Privasi & Keamanan Data</div>
+        <p class="rai-card-desc">Data profil disimpan lokal di browser (localStorage). Tidak ada data pribadi yang dikirim ke server eksternal. Semua analisis CV dan KPI diproses secara client-side untuk melindungi privasi pengguna.</p>
+      </div>
+      <div class="rai-card">
+        <div class="rai-card-icon">🎯</div>
+        <div class="rai-card-title">Transparansi & Explainability</div>
+        <p class="rai-card-desc">Setiap skor dan rekomendasi dilengkapi dengan penjelasan metodologi. Pipeline 5-layer AI Copilot dapat diinspeksi langsung oleh pengguna untuk memahami proses pengambilan keputusan sistem.</p>
+      </div>
+      <div class="rai-card">
+        <div class="rai-card-icon">🧑‍🎓</div>
+        <div class="rai-card-title">Integritas Akademik</div>
+        <p class="rai-card-desc">Sistem secara aktif menolak permintaan joki, plagiarisme, atau pengerjaan tugas oleh AI. EduGuard AI hadir sebagai pendamping belajar, bukan pengganti proses berpikir mahasiswa.</p>
+      </div>
+      <div class="rai-card">
+        <div class="rai-card-icon">🛡️</div>
+        <div class="rai-card-title">Anti-Halusinasi</div>
+        <p class="rai-card-desc">Output AI dilengkapi dengan mekanisme confidence scoring. Informasi dengan tingkat kepastian rendah diberi tanda peringatan. AI tidak akan membuat klaim faktual tentang perusahaan atau gaji spesifik.</p>
+      </div>
+      <div class="rai-card">
+        <div class="rai-card-icon">♿</div>
+        <div class="rai-card-title">Aksesibilitas & Inklusivitas</div>
+        <p class="rai-card-desc">Antarmuka dirancang responsif untuk semua ukuran layar. Teks menggunakan kontras warna yang memadai. Dukungan keyboard navigation dan screen reader disertakan dalam roadmap pengembangan.</p>
+      </div>
+    </div>
+
+    <div class="rai-disclaimer">
+      <div class="rai-disclaimer-header">
+        <span>⚠️</span>
+        <strong>Disclaimer Sistem — Harap Dibaca Sebelum Menggunakan</strong>
+      </div>
+      <ul class="rai-disclaimer-list">
+        <li><strong>Bukan pengganti konselor karier profesional.</strong> Rekomendasi EduGuard AI bersifat informatif dan berbasis data publik umum, bukan panduan karier yang dipersonalisasi oleh profesional bersertifikat.</li>
+        <li><strong>Data lowongan bersifat simulasi.</strong> Semua data perusahaan dan lowongan yang ditampilkan dalam dashboard ini adalah data simulasi untuk keperluan demonstrasi. Verifikasi selalu melalui sumber resmi (LinkedIn, Jobstreet, website perusahaan).</li>
+        <li><strong>Skor KPI bukan penentu penerimaan.</strong> Skor kesiapan magang adalah estimasi internal berdasarkan self-assessment, bukan penilaian resmi dari perusahaan mitra.</li>
+        <li><strong>Privasi lokal.</strong> Semua data yang kamu masukkan tersimpan di localStorage browser kamu sendiri. Menghapus cache browser akan menghapus semua data progres kamu. Ekspor data secara berkala untuk backup.</li>
+        <li><strong>Keterbatasan AI.</strong> AI Copilot menggunakan logika berbasis aturan (rule-based) untuk keperluan demonstrasi, bukan model bahasa besar (LLM) sesungguhnya. Respons tidak mencerminkan kemampuan AI komersial penuh.</li>
+        <li><strong>Hak Kekayaan Intelektual.</strong> Konten kursus, artikel, dan sumber belajar yang direkomendasikan adalah milik masing-masing penyedia. EduGuard AI hanya mengarahkan, bukan menyalin konten tersebut.</li>
+      </ul>
+      <div style="margin-top:1rem;padding:.75rem;background:rgba(99,102,241,.08);border-radius:.5rem;font-size:.8125rem;color:var(--clr-text-muted)">
+        Versi: EduGuard AI v2.0-demo &nbsp;|&nbsp; Dibuat untuk keperluan akademik &nbsp;|&nbsp;
+        Data terakhir diperbarui: Desember 2024 &nbsp;|&nbsp;
+        <a href="#" style="color:var(--clr-primary);text-decoration:none" onclick="showToast('Kebijakan privasi sedang dalam pengembangan','success');return false">Kebijakan Privasi →</a>
+      </div>
+    </div>
+  </div><!-- /sec-responsibleai -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  // === NAV ===
+  const sections = {
+    dashboard:    { id: 'sec-dashboard',    title: 'Dashboard' },
+    kesiapan:     { id: 'sec-kesiapan',     title: 'Kesiapan Magang' },
+    kompetensi:   { id: 'sec-kompetensi',   title: 'Kompetensi' },
+    lowongan:     { id: 'sec-lowongan',     title: 'Lowongan Magang' },
+    timeline:     { id: 'sec-timeline',     title: 'Timeline' },
+    rekomendasi:  { id: 'sec-rekomendasi',  title: 'AI Rekomendasi' },
+    notifikasi:   { id: 'sec-notifikasi',   title: 'Notifikasi' },
+    profil:       { id: 'sec-profil',       title: 'Profil Saya' },
+    pengaturan:   { id: 'sec-pengaturan',   title: 'Pengaturan' },
+    kpi:          { id: 'sec-kpi',          title: 'KPI Overview' },
+    copilot:      { id: 'sec-copilot',      title: 'AI Copilot' },
+    cvanalyzer:   { id: 'sec-cvanalyzer',   title: 'CV Analyzer' },
+    roadmap:      { id: 'sec-roadmap',      title: 'Roadmap Magang' },
+    promptlayers: { id: 'sec-promptlayers', title: 'Prompt Layers' },
+    responsibleai:{ id: 'sec-responsibleai',title: 'Responsible AI' },
+  };
+
+  function showSection(key, navEl) {
+    // hide all
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    // show target
+    const cfg = sections[key];
+    if (!cfg) return;
+    const sec = document.getElementById(cfg.id);
+    if (sec) sec.classList.add('active');
+    // update title
+    document.getElementById('topbarTitle').textContent = cfg.title;
+    // update nav active state
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navEl) navEl.classList.add('active');
+    else {
+      // find by text
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.textContent.includes(cfg.title.split(' ')[0])) n.classList.add('active');
+      });
+    }
+    closeSidebar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // === SIDEBAR MOBILE ===
+  function toggleSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    sb.classList.toggle('open');
+    ov.style.display = sb.classList.contains('open') ? 'block' : 'none';
+  }
+
+  function closeSidebar() {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
+    sb.classList.remove('open');
+    ov.style.display = 'none';
+  }
+
+  // === TOAST ===
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast' + (type === 'error' ? ' error' : '');
+    toast.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(16px)';
+      toast.style.transition = 'opacity .3s, transform .3s';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  // === ANIMATE BARS ON LOAD ===
+  window.addEventListener('load', () => {
+    // Stagger bar animation
+    document.querySelectorAll('.progress-bar-fill').forEach((bar, i) => {
+      const finalW = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = finalW; }, 100 + i * 60);
+    });
+    loadRoadmapFromStorage();
+  });
+
+  // =========================================================
+  // MODULE 1: KPI OVERVIEW — role tab switcher
+  // =========================================================
+  function switchRoleTab(role, btn) {
+    document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('panel-' + role);
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
+    // re-animate bars in the newly shown panel
+    if (panel) {
+      panel.querySelectorAll('.progress-bar-fill').forEach((bar, i) => {
+        const target = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => { bar.style.width = target; }, 80 + i * 60);
+      });
+    }
+  }
+
+  // =========================================================
+  // MODULE 2: AI COPILOT
+  // =========================================================
+  const JOKI_PATTERNS = [
+    /joki/i, /plagiat/i, /plagiarism/i, /kerjain.*buat.*saya/i,
+    /buatin.*tugas/i, /buatkan.*laporan/i, /kerjakan.*ini.*buat/i,
+    /copy.*paste.*tugas/i, /contek/i, /buatkan.*makalah/i,
+    /tolong.*kerjakan.*tugas/i, /aku.*malas/i
+  ];
+
+  const AMBIGUOUS_PATTERNS = [
+    /^bantu\s*(dong|ya|deh)?\s*\.?$/i,
+    /^tolong\s*(ya|dong)?\s*\.?$/i,
+    /^gimana\s*(ya|nih)?\s*\.?$/i,
+    /^help\s*(me)?\s*\.?$/i,
+    /^apa\s*(ya|nih)?\s*\.?$/i,
+    /^\?+$/,
+    /^halo\s*$/i,
+    /^hi\s*$/i
+  ];
+
+  const COPILOT_RESPONSES = {
+    'rest api': `**Panduan REST API untuk Magang Backend**\n\n✅ Prinsip dasar yang harus kamu terapkan:\n1. **HTTP Verbs tepat**: GET (baca), POST (buat), PUT/PATCH (update), DELETE (hapus)\n2. **Versioning URL**: Gunakan \`/api/v1/resource\` agar backward-compatible\n3. **Konsistensi response**: \`{ "status": "success", "data": {}, "message": "" }\`\n4. **Status code bermakna**: 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 404 Not Found, 500 Server Error\n5. **Validasi input**: Selalu validasi request body sebelum diproses\n\n📌 *Rekomendasi untuk skill gap kamu*: Karena Docker kamu masih 55%, coba deploy REST API-mu ke container Docker sekarang!\n\n⚠️ *Disclaimer*: Panduan ini berdasarkan best practice umum. Verifikasi dengan spesifikasi proyek magang kamu.`,
+    'nodejs': `**Node.js untuk Proyek Magang**\n\n✅ Hal penting yang perlu kamu kuasai:\n1. **Express.js**: Framework minimal & cepat untuk REST API\n2. **Middleware pattern**: Authentication, validation, error handling\n3. **Async/Await**: Hindari callback hell, gunakan async pattern\n4. **Environment variables**: Jangan hard-code config, gunakan \`.env\`\n5. **Error handling global**: Tangani semua error di satu tempat\n\n📌 *Relevan untuk kamu*: KPI Node.js kamu sudah 85% — pertahankan dengan praktik langsung!\n\n⚠️ *Disclaimer*: Versi Node.js terus berkembang. Cek dokumentasi resmi nodejs.org untuk fitur terbaru.`,
+    'docker': `**Docker untuk Magang DevOps/Backend**\n\n✅ Konsep fundamental Docker:\n1. **Image vs Container**: Image = blueprint, Container = instance yang berjalan\n2. **Dockerfile**: Script instruksi build image kamu\n3. **docker-compose**: Orkestrasi multi-container (app + database)\n4. **Volume**: Persist data agar tidak hilang saat container di-restart\n5. **Port mapping**: \`-p 3000:3000\` host:container\n\n📌 *Relevan untuk kamu*: Docker adalah skill gap terbesar kamu (55%). Mulai dengan containerize project Express.js-mu!\n\n⚠️ *Disclaimer*: Docker terus diperbarui. Gunakan dokumentasi docs.docker.com sebagai referensi utama.`,
+    'python': `**Python untuk Data Science / AI Magang**\n\n✅ Library wajib untuk role Data Analyst / AI-ML:\n1. **pandas**: Manipulasi data tabular\n2. **numpy**: Komputasi numerik\n3. **matplotlib / seaborn**: Visualisasi data\n4. **scikit-learn**: Machine learning klasik\n5. **jupyter notebook**: Environment eksplorasi data\n\n📌 *Relevan untuk skill gap kamu*: Tingkatkan kemampuan pandas kamu ke level advanced (groupby, merge, pivot).\n\n⚠️ *Disclaimer*: Ekosistem Python Data Science berkembang cepat. Verifikasi kompatibilitas versi library.`,
+    'skill': `**Analisis Skill Gap Berdasarkan KPI Kamu**\n\n📊 Prioritas peningkatan (berdasarkan skor terendah):\n\n🔴 **Prioritas Tinggi** (< 55%):\n• System Design (45%) — Pelajari distributed systems dasar\n• Docker/CI-CD (55%) — Mulai dengan Docker hello-world\n\n🟡 **Prioritas Sedang** (55–70%):\n• Unit Testing (60%) — Target 80%+ coverage di proyek magang\n• PostgreSQL (72%) — Kuasai query JOIN, index, dan transactions\n\n🟢 **Pertahankan** (> 75%):\n• Node.js/Express (85%) ✓\n• REST API Design (80%) ✓\n\n📌 *Rekomendasi*: Fokus 2 jam/hari selama 2 minggu ke depan untuk Docker dan System Design.\n\n⚠️ *Disclaimer*: Skor ini berbasis self-assessment, bukan evaluasi profesional.`,
+    'default': `**Panduan Umum Kesiapan Magang IT**\n\n📋 Berdasarkan profil kamu (Backend Developer, Sem 6):\n\n1. **Teknis**: Pastikan kamu mahir minimal satu stack penuh (Node.js + PostgreSQL + REST API)\n2. **Git Workflow**: Kuasai branching, PR, dan code review\n3. **Soft Skill**: Komunikasi teknis, dokumentasi, dan time management\n4. **Portfolio**: Siapkan minimal 2 proyek di GitHub yang bisa ditunjukkan\n5. **CV**: Gunakan format ATS-friendly dengan bullet STAR\n\n💡 Coba tanyakan hal yang lebih spesifik, seperti:\n• "Bagaimana cara membuat REST API dengan Node.js?"\n• "Skill apa yang harus saya tingkatkan untuk backend?"\n• "Cara menulis CV magang yang baik?"\n\n⚠️ *Disclaimer*: Panduan ini bersifat umum. Sesuaikan dengan kebutuhan spesifik perusahaan target.`
+  };
+
+  function fillCopilotPrompt(text) {
+    const input = document.getElementById('copilotInput');
+    if (input) input.value = text;
+    runCopilot();
+  }
+
+  function resetCopilot() {
+    document.getElementById('copilotOutput').style.display = 'none';
+    document.getElementById('copilotBlocked').style.display = 'none';
+    const empty = document.getElementById('copilotEmpty');
+    if (empty) empty.style.display = 'block';
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('pstat-' + i).textContent = 'Menunggu';
+      document.getElementById('pstat-' + i).className = 'pipeline-step-status';
+      document.getElementById('pbody-' + i).textContent = '';
+      document.getElementById('pstep-' + i).className = 'pipeline-step';
+    }
+  }
+
+  function setPipelineStep(num, status, body, state) {
+    const statEl = document.getElementById('pstat-' + num);
+    const bodyEl = document.getElementById('pbody-' + num);
+    const stepEl = document.getElementById('pstep-' + num);
+    statEl.textContent = status;
+    statEl.className = 'pipeline-step-status ' + (state === 'pass' ? 'pass' : state === 'warn' ? 'warn' : state === 'fail' ? 'fail' : '');
+    bodyEl.textContent = body;
+    stepEl.className = 'pipeline-step ' + (state === 'fail' ? 'blocked' : state === 'warn' ? 'ambiguous' : state === 'pass' ? 'passed' : '');
+  }
+
+  function runCopilot() {
+    const input = document.getElementById('copilotInput').value.trim();
+    if (!input) { showToast('Masukkan pertanyaan terlebih dahulu', 'error'); return; }
+
+    resetCopilot();
+    const empty = document.getElementById('copilotEmpty');
+    if (empty) empty.style.display = 'none';
+
+    // --- LAYER 1: GUARDRAIL ---
+    let delay = 400;
+    setTimeout(() => {
+      const isJoki = JOKI_PATTERNS.some(p => p.test(input));
+      if (isJoki) {
+        setPipelineStep(1, '🚫 BLOCKED', 'Pola joki/plagiarisme terdeteksi. Permintaan dihentikan.', 'fail');
+        document.getElementById('copilotBlocked').style.display = 'block';
+        document.getElementById('copilotBlockMsg').textContent =
+          'Permintaan terdeteksi sebagai joki atau plagiarisme akademik. EduGuard AI hanya membantu proses belajar, bukan menggantikan kerjaan kamu. Gunakan AI sebagai mentor, bukan penyedia jawaban instan.';
+        showToast('Permintaan diblokir: pelanggaran integritas akademik', 'error');
+        return;
+      }
+      setPipelineStep(1, '✅ PASS', 'Tidak ada pola joki/plagiarisme. Input aman untuk diproses.', 'pass');
+
+      // --- LAYER 2: AMBIGUITY ---
+      setTimeout(() => {
+        const isAmbiguous = AMBIGUOUS_PATTERNS.some(p => p.test(input));
+        if (isAmbiguous) {
+          setPipelineStep(2, '❓ CLARIFY', 'Input terlalu ambigu. Pertanyaan klarifikasi dikirim ke pengguna.', 'warn');
+          document.getElementById('copilotOutput').style.display = 'block';
+          document.getElementById('copilotOutputText').innerHTML =
+            `<strong>🤔 Pertanyaan kamu masih terlalu umum. Bisa diperjelas?</strong><br><br>Coba spesifikasikan dengan salah satu dari ini:<br>` +
+            `<ul style="margin:.5rem 0 0 1rem;line-height:2">` +
+            `<li>"Bagaimana cara membuat REST API untuk magang backend?"</li>` +
+            `<li>"Skill apa yang perlu saya perbaiki untuk posisi data analyst?"</li>` +
+            `<li>"Cara menulis bullet CV yang baik dengan framework STAR?"</li>` +
+            `<li>"Apa yang harus saya persiapkan sebelum wawancara teknis?"</li>` +
+            `</ul>`;
+          showToast('Input ambigu — pertanyaan klarifikasi dikirim', 'error');
+          return;
+        }
+        setPipelineStep(2, '✅ CLEAR', 'Input cukup jelas. Lanjut ke injeksi konteks.', 'pass');
+
+        // --- LAYER 3: CONTEXT ---
+        setTimeout(() => {
+          setPipelineStep(3, '✅ INJECTED', 'Konteks pengguna disuntikkan: Semester 6, Backend Dev, KPI 78/100, Gap: Docker & Unit Testing.', 'pass');
+
+          // --- LAYER 4: FEW-SHOT ---
+          setTimeout(() => {
+            setPipelineStep(4, '✅ MATCHED', 'Contoh relevan ditemukan dalam bank few-shot. Pola respons dikalibrasi.', 'pass');
+
+            // --- LAYER 5: ANTI-HALLUCINATION ---
+            setTimeout(() => {
+              setPipelineStep(5, '✅ VERIFIED', 'Confidence score: 92%. Tidak ada klaim faktual tidak terverifikasi. Output aman.', 'pass');
+
+              // --- BUILD OUTPUT ---
+              const lc = input.toLowerCase();
+              let responseKey = 'default';
+              if (/rest\s*api/.test(lc)) responseKey = 'rest api';
+              else if (/node/.test(lc)) responseKey = 'nodejs';
+              else if (/docker|container|ci.?cd/.test(lc)) responseKey = 'docker';
+              else if (/python|pandas|numpy|scikit/.test(lc)) responseKey = 'python';
+              else if (/skill|kpi|gap|perbaiki|tingkatkan/.test(lc)) responseKey = 'skill';
+
+              const rawText = COPILOT_RESPONSES[responseKey];
+              // Simple markdown-like render: **bold**, *italic*, bullet, numbered
+              const html = rawText
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/^(•|-)(.+)/gm, '<li>$2</li>')
+                .replace(/^(\d+\.)(.+)/gm, '<li>$2</li>')
+                .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+                .replace(/\n{2,}/g, '</p><p>')
+                .replace(/\n/g, '<br>');
+
+              document.getElementById('copilotOutput').style.display = 'block';
+              document.getElementById('copilotOutputText').innerHTML = '<p>' + html + '</p>';
+              showToast('AI Copilot selesai memproses permintaan kamu');
+            }, 500);
+          }, 500);
+        }, 500);
+      }, 400);
+    }, delay);
+  }
+
+  // =========================================================
+  // MODULE 3: STAR CV BULLET ANALYZER
+  // =========================================================
+  const ACTION_VERBS = [
+    'mengembangkan','membangun','merancang','mengimplementasikan','mengoptimalkan',
+    'mengelola','memimpin','meningkatkan','mengurangi','mengintegrasikan',
+    'menganalisis','menciptakan','menyusun','memperbaiki','mengautomasi',
+    'developed','built','designed','implemented','optimized',
+    'managed','led','improved','reduced','integrated','analyzed','created'
+  ];
+
+  const TECH_KEYWORDS = [
+    'api','rest','node','express','react','vue','angular','python','java','kotlin',
+    'docker','kubernetes','sql','postgresql','mysql','mongodb','redis','aws','gcp',
+    'azure','git','github','figma','typescript','javascript','html','css',
+    'machine learning','deep learning','tensorflow','pytorch','pandas','numpy',
+    'grafana','jenkins','ci/cd','microservice','agile','scrum','jira'
+  ];
+
+  function analyzeCVBullet() {
+    const text = document.getElementById('cvBulletInput').value.trim();
+    if (!text) { showToast('Masukkan bullet CV terlebih dahulu', 'error'); return; }
+
+    const lower = text.toLowerCase();
+    const words = lower.split(/\s+/);
+
+    // 1. Action verb score (0–100)
+    const foundVerbs = ACTION_VERBS.filter(v => lower.includes(v));
+    const actionScore = Math.min(100, foundVerbs.length * 35 + (foundVerbs.length > 0 ? 15 : 0));
+
+    // 2. Tech keyword score (0–100)
+    const foundTech = TECH_KEYWORDS.filter(k => lower.includes(k));
+    const techScore = Math.min(100, foundTech.length * 18 + (foundTech.length > 0 ? 10 : 0));
+
+    // 3. Metric score — look for numbers/percentages
+    const metricMatches = text.match(/\d+[\+%x]?/g) || [];
+    const metricScore = Math.min(100, metricMatches.length * 30 + (metricMatches.length > 0 ? 10 : 0));
+
+    // 4. Conciseness score — penalise very long bullets
+    const totalWords = words.length;
+    let conciseScore;
+    if (totalWords <= 20)       conciseScore = 100;
+    else if (totalWords <= 30)  conciseScore = 80;
+    else if (totalWords <= 45)  conciseScore = 60;
+    else if (totalWords <= 60)  conciseScore = 40;
+    else                        conciseScore = 20;
+
+    // Overall: weighted avg (action 30%, tech 30%, metric 25%, concise 15%)
+    const overall = Math.round(actionScore * 0.30 + techScore * 0.30 + metricScore * 0.25 + conciseScore * 0.15);
+
+    // Update UI
+    const setBar = (id, pct) => {
+      const bar = document.getElementById(id);
+      const pctEl = document.getElementById(id + '-pct');
+      if (bar) { bar.style.width = pct + '%'; }
+      if (pctEl) pctEl.textContent = pct + '%';
+    };
+
+    document.getElementById('cvResult').style.display = 'block';
+    document.getElementById('cvScoreNum').textContent = overall;
+
+    // Animate score ring (circumference = 2π×50 ≈ 314)
+    const offset = 314 - (314 * overall / 100);
+    const circle = document.getElementById('cvScoreCircle');
+    circle.style.transition = 'stroke-dashoffset 0.8s ease';
+    setTimeout(() => { circle.style.strokeDashoffset = offset; }, 100);
+
+    setBar('cv-dim-action', actionScore);
+    setBar('cv-dim-tech', techScore);
+    setBar('cv-dim-metric', metricScore);
+    setBar('cv-dim-concise', conciseScore);
+
+    // Feedback
+    const fb = [];
+    if (actionScore < 50)  fb.push('⚡ <strong>Action Verb lemah</strong>: Mulai setiap bullet dengan kata kerja kuat. Contoh: "Mengembangkan", "Mengoptimalkan", "Membangun".');
+    if (techScore < 40)    fb.push('💻 <strong>Keyword teknis kurang</strong>: Sebutkan stack yang kamu gunakan (Node.js, React, PostgreSQL, dll.).');
+    if (metricScore < 40)  fb.push('📈 <strong>Tidak ada metrik</strong>: Tambahkan angka konkret. Contoh: "meningkatkan performa 40%", "untuk 500+ pengguna".');
+    if (conciseScore < 60) fb.push('✂️ <strong>Terlalu panjang</strong>: Idealnya bullet CV maksimal 20–25 kata. Perpendek kalimatmu.');
+    if (overall >= 80)     fb.push('🎉 <strong>Bagus sekali!</strong> Bullet CV kamu sudah memenuhi standar STAR dengan baik.');
+    else if (overall >= 60) fb.push('👍 CV kamu cukup baik. Perbaiki dimensi dengan skor terendah untuk hasil optimal.');
+    else                   fb.push('💡 CV kamu perlu banyak perbaikan. Fokus pada action verb dan metrik konkret terlebih dahulu.');
+
+    document.getElementById('cvFeedback').innerHTML = fb.join('<br><br>');
+
+    // Live-update KPI backend score display
+    const kpiEl = document.getElementById('kpi-backend-score');
+    if (kpiEl) {
+      const currentKpi = parseInt(kpiEl.textContent) || 78;
+      const delta = overall >= 80 ? 2 : overall >= 60 ? 1 : 0;
+      kpiEl.textContent = Math.min(99, currentKpi + delta);
+    }
+
+    showToast('Analisis CV selesai — skor ' + overall + '/100');
+  }
+
+  // =========================================================
+  // MODULE 4: ROADMAP CHECKLIST (localStorage-persisted)
+  // =========================================================
+  const ROADMAP_ITEMS = {
+    1: ['rm-1-1','rm-1-2','rm-1-3','rm-1-4','rm-1-5'],
+    2: ['rm-2-1','rm-2-2','rm-2-3','rm-2-4','rm-2-5'],
+    3: ['rm-3-1','rm-3-2','rm-3-3','rm-3-4','rm-3-5'],
+    4: ['rm-4-1','rm-4-2','rm-4-3','rm-4-4','rm-4-5'],
+  };
+
+  function toggleCheck(id, week) {
+    const cb = document.getElementById(id);
+    if (!cb) return;
+    // Persist
+    localStorage.setItem('eduguard_rm_' + id, cb.checked ? '1' : '0');
+    updateWeekProgress(week);
+  }
+
+  function updateWeekProgress(week) {
+    const items = ROADMAP_ITEMS[week];
+    const checked = items.filter(id => {
+      const cb = document.getElementById(id);
+      return cb && cb.checked;
+    }).length;
+    const pct = Math.round((checked / items.length) * 100);
+
+    const bar   = document.getElementById('wbar-' + week);
+    const pctEl = document.getElementById('wpct-' + week);
+    const badge = document.getElementById('wbadge-' + week);
+
+    if (bar)   bar.style.width = pct + '%';
+    if (pctEl) pctEl.textContent = pct + '% selesai';
+    if (badge) {
+      if (pct === 100)       badge.textContent = '✅';
+      else if (pct >= 50)    badge.textContent = '🔥';
+      else                   badge.textContent = '🔄';
+    }
+  }
+
+  function loadRoadmapFromStorage() {
+    for (let week = 1; week <= 4; week++) {
+      ROADMAP_ITEMS[week].forEach(id => {
+        const saved = localStorage.getItem('eduguard_rm_' + id);
+        if (saved === '1') {
+          const cb = document.getElementById(id);
+          if (cb) cb.checked = true;
+        }
+      });
+      updateWeekProgress(week);
+    }
+  }
+
+  // =========================================================
+  // MODULE 5: PROMPT LAYERS & ITERATION DIFF
+  // =========================================================
+  function switchPTab(tab, btn) {
+    document.querySelectorAll('.ptab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.ptab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('ptab-' + tab);
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function toggleLayer(el) {
+    el.classList.toggle('open');
+    const toggle = el.querySelector('.layer-toggle');
+    if (toggle) toggle.textContent = el.classList.contains('open') ? '▲' : '▼';
+  }
+</script>
+</body>
+</html>
